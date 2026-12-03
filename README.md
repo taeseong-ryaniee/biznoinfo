@@ -104,4 +104,4 @@ npm run deploy:cloudflare
 
 - 화면 요소: [Lucian UX/UI Prompt](https://lucianlabs.dev/uxui-prompt/) (MIT, © 2026 Seokwoooo)
 - 아이콘: [Lucian Icons](https://lucianlabs.dev/icons/) (MIT)
-- 폰트: [Wanted Sans](https://github.com/wanteddev/wanted-sans), 페이퍼로지, Noto Sans KR(작동 방식 영상)
+- 폰트: [Wanted Sans](https://github.com/wanteddev/wanted-sans), 페이퍼로지, Noto Sans KR
