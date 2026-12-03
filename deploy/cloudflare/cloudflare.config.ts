@@ -7,6 +7,8 @@ export default defineConfig({
     name: 'bizno-lookup',
     entrypoint: 'vinext/server/fetch-handler',
     compatibilityDate: '2026-12-03',
+    // 기본 실행 위치(홍콩·도쿄)에서 한국 공공 API 연결이 가끔 멈춰, API 서버 가까운 곳에서 실행한다.
+    placement: { hostname: 'apis.data.go.kr' },
     assets: {
       htmlHandling: 'none',
       notFoundHandling: 'none',
