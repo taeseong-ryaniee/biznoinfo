@@ -10,6 +10,9 @@ export function fmtDate(s: string | undefined) {
   return d.length === 8 ? `${d.slice(0, 4)}.${d.slice(4, 6)}.${d.slice(6)}` : s || '-';
 }
 
+/** ISO 시각을 한국 시간 '2026.12.03 14:20' 으로. */
+export const fmtDateTime = (iso: string) => new Date(Date.parse(iso) + 9 * 3600e3).toISOString().slice(0, 16).replace('T', ' ').replaceAll('-', '.');
+
 export function daysLeft(end: string | undefined, now = Date.now()) {
   const s = onlyDigits(end).slice(0, 8);
   if (s.length !== 8) return null;

@@ -17,6 +17,8 @@ export default defineConfig({
     env: {
       ASSETS: bindings.assets(),
       DATA_GO_KR_KEY: bindings.secret(),
+      // 조회 결과 저장소(lib/store.d1.ts). id 가 없으면 첫 배포 때 같은 이름으로 자동으로 만들어진다.
+      DB: bindings.d1({ name: 'bizno-lookup' }),
     },
   }),
 });

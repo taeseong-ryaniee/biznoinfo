@@ -6,6 +6,8 @@ import { FailNote } from './cards/FailNote';
 import { G2bCard } from './cards/G2bCard';
 import { NtsCard } from './cards/NtsCard';
 import { WomenCard } from './cards/WomenCard';
+import { fmtDateTime } from '../lib/format';
+import { Alert } from './lucian/Alert';
 import { BiznoForm } from './lucian/BiznoForm';
 import { loadIcons } from './lucian/icons';
 import { ResultCard, type CardIcon } from './lucian/ResultCard';
@@ -19,6 +21,29 @@ const CARDS: { id: CardId; icon: CardIcon; title: string; source: string; long?:
   { id: 'dprdct', icon: 'lucian-verified', title: '직접생산 확인 품목', source: '공공구매종합정보망', long: true },
   { id: 'g2b', icon: 'lucian-building', title: '나라장터 등록', source: '조달청', long: true },
 ];
+
+// 카드마다 쓰는 출처. 그중 저장된 결과로 대신한 것이 있으면 카드 맨 위에 저장 시각을 알린다.
+const CARD_SOURCES: Record<CardId, ('nts' | 'corp' | 'employ' | 'women' | 'dprdct' | 'g2b')[]> = {
+  nts: ['nts', 'corp', 'employ'],
+  women: ['women'],
+  dprdct: ['dprdct'],
+  g2b: ['g2b'],
+};
+
+function SavedNote({ id, d }: { id: CardId; d: LookupResult }) {
+  const times = CARD_SOURCES[id].flatMap((s) => {
+    const r = d[s];
+    return r.ok && r.savedAt ? [r.savedAt] : [];
+  });
+  if (!times.length) return null;
+  return (
+    <div>
+      <Alert kind="warn" title="실시간 조회에 실패해 저장된 결과를 보여 줘요">
+        {fmtDateTime(times.sort()[0])} 저장 기준이에요.
+      </Alert>
+    </div>
+  );
+}
 
 function CardBody({ id, d }: { id: CardId; d: LookupResult }) {
   const fail = (name: string, error: string) => <FailNote title={`${name} 조회에 실패했어요`} log={error} />;
@@ -73,6 +98,7 @@ export function LookupApp() {
             {CARDS.map(({ id, ...card }) => (
               <ResultCard key={id} {...card} loading={loading}>
                 {phase === 'failed' && <FailNote title="조회하지 못했어요" log={error}>잠시 후 다시 시도해 주세요.</FailNote>}
+                {data && <SavedNote id={id} d={data} />}
                 {data && <CardBody id={id} d={data} />}
               </ResultCard>
             ))}

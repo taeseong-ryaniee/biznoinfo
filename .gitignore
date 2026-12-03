@@ -12,3 +12,11 @@ dist/
 /cloudflare.config.ts
 .next/
 next-env.d.ts
+# 조회 결과 저장소: Node 의 SQLite 파일, Cloudflare D1 로컬 파일(.wrangler/state 아래, 위에서 제외)
+data/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3

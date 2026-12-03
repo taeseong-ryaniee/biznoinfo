@@ -6,10 +6,12 @@ import { g2bBasic, g2bIndustries, g2bProducts } from './g2b';
 import { today, type Row } from './http';
 import { employSites } from './kcomwel';
 import { ntsStatus, type NtsData } from './nts';
+import type { Store } from './snapshot';
 import { directProducts, womenCerts } from './smpp';
 
-/** 출처별 결과: 성공하면 데이터, 실패하면 오류 메시지. 한 곳이 실패해도 나머지는 그대로 보여 준다. */
-export type Settled<T> = ({ ok: true } & T) | { ok: false; error: string };
+/** 출처별 결과: 성공하면 데이터, 실패하면 오류 메시지. 한 곳이 실패해도 나머지는 그대로 보여 준다.
+ *  savedAt 이 있으면 실시간 조회가 실패해 저장소에 남아 있던 결과를 보여 주는 것이다. */
+export type Settled<T> = ({ ok: true; savedAt?: string } & T) | { ok: false; error: string };
 
 /** /api/lookup 응답(성공). */
 export interface LookupResult {
@@ -24,7 +26,7 @@ export interface LookupResult {
   employ: Settled<{ sites: Row[] }>;
 }
 
-export async function lookup(request: Request, apiKey: string | undefined): Promise<Response> {
+export async function lookup(request: Request, apiKey: string | undefined, store: Store | null = null): Promise<Response> {
   const bizno = (new URL(request.url).searchParams.get('bizno') || '').replace(/\D/g, '');
   if (!/^\d{10}$/.test(bizno)) return json({ error: '사업자등록번호 10자리를 입력해 주세요.' }, 400);
   if (!apiKey) return json({ error: '서버에 DATA_GO_KR_KEY가 설정되지 않았습니다.' }, 500);
@@ -57,7 +59,24 @@ export async function lookup(request: Request, apiKey: string | undefined): Prom
     corp: settle(corp, (crno) => ({ crno })),
     employ: settle(employ, (sites) => ({ sites })),
   };
-  return json(result);
+  return json(store ? await withSnapshots(result, store) : result);
+}
+
+const SOURCES = ['nts', 'g2b', 'dprdct', 'women', 'corp', 'employ'] as const;
+
+/** 성공한 출처는 저장하고, 실패한 출처는 저장된 결과가 있으면 그것으로 바꾼다. 저장소 오류는 조회 결과에 영향을 주지 않는다. */
+export async function withSnapshots(result: LookupResult, store: Store): Promise<LookupResult> {
+  const fresh = SOURCES.filter((s) => result[s].ok).map((s): [string, unknown] => [s, result[s]]);
+  const failed = SOURCES.filter((s) => !result[s].ok);
+  const warn = (err: unknown) => console.warn('저장소 오류:', err);
+  await Promise.all([
+    store.save(result.bizno, fresh).catch(warn),
+    ...failed.map(async (s) => {
+      const snap = await store.load(result.bizno, s).catch(warn);
+      if (snap) Object.assign(result, { [s]: { ...(snap.data as object), ok: true, savedAt: snap.savedAt } });
+    }),
+  ]);
+  return result;
 }
 
 const reason = (r: PromiseRejectedResult) => (r.reason instanceof Error ? r.reason.message : String(r.reason));

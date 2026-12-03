@@ -1,11 +1,12 @@
 import { expect, test, vi } from 'vite-plus/test';
 import { bizType } from './bizType';
-import { daysLeft, fmtCrno, fmtDate } from './format';
+import { daysLeft, fmtCrno, fmtDate, fmtDateTime } from './format';
 import { corpRegNo } from './fsc';
 import { getText, parseItems } from './http';
 import { employSites } from './kcomwel';
 import { ksicSection } from './ksic';
-import { lookup } from './lookup';
+import { lookup, withSnapshots, type LookupResult } from './lookup';
+import { sqliteStore } from './store';
 
 test('사업자번호 가운데 두 자리로 개인·법인을 가른다', () => {
   expect(bizType('1248100998')).toEqual({ kind: '법인', detail: '영리법인 본점' });
@@ -25,6 +26,7 @@ test('날짜·만료일 계산', () => {
   expect(fmtDate('20261203')).toBe('2026.12.03');
   expect(fmtDate('')).toBe('-');
   expect(fmtCrno('1301110006246')).toBe('130111-0006246');
+  expect(fmtDateTime('2026-12-03T05:20:00.000Z')).toBe('2026.12.03 14:20');
   expect(daysLeft('20261210', Date.UTC(2026, 11, 3))).toBe(7);
   expect(daysLeft('')).toBe(null);
 });
@@ -87,4 +89,33 @@ test('시간 초과·연결 오류는 한 번만 다시 시도하고, HTTP 오�
   await expect(getText('http://x')).rejects.toThrow('HTTP 500');
   expect(http500).toHaveBeenCalledTimes(1);
   vi.unstubAllGlobals();
+});
+
+test('성공한 출처는 저장하고, 실패한 출처는 저장된 결과와 저장 시각으로 바꾼다', async () => {
+  const store = sqliteStore(':memory:');
+  const fail = { ok: false as const, error: 'The operation was aborted due to timeout' };
+  const base = {
+    bizno: '1248100998',
+    stdrDate: '20261203',
+    bizType: { kind: '법인' as const, detail: '영리법인 본점' },
+    nts: { ok: true as const, data: { b_no: '1248100998', b_stt: '계속사업자', b_stt_cd: '01', tax_type: '', end_dt: '', tax_type_change_dt: '', invoice_apply_dt: '' } },
+    g2b: { ok: true as const, basic: null, industries: [], products: [] },
+    dprdct: { ok: true as const, items: [{ detailPrdnmNo: '4321' }] },
+    women: { ok: true as const, items: [] },
+    corp: { ok: true as const, crno: '1301110006246' },
+    employ: fail,
+  };
+  await withSnapshots(structuredClone(base) as LookupResult, store); // 첫 조회: 근로복지공단만 실패, 저장된 것 없음
+
+  const second = (await withSnapshots({ ...structuredClone(base), dprdct: fail } as LookupResult, store)) as LookupResult;
+  expect(second.dprdct).toMatchObject({ ok: true, items: [{ detailPrdnmNo: '4321' }] });
+  expect(second.dprdct.ok && second.dprdct.savedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+  expect(second.employ).toEqual(fail); // 한 번도 성공한 적 없으면 실패 그대로
+  expect(second.nts.ok && second.nts.savedAt).toBe(undefined); // 이번에 성공한 것은 저장 시각 없이 그대로
+
+  const broken = { load: () => Promise.reject(new Error('db down')), save: () => Promise.reject(new Error('db down')) };
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  const third = await withSnapshots({ ...structuredClone(base), dprdct: fail } as LookupResult, broken);
+  expect(third.dprdct).toEqual(fail); // 저장소가 고장 나도 조회 결과는 그대로
+  warn.mockRestore();
 });

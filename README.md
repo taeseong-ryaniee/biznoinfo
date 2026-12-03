@@ -18,6 +18,16 @@ TypeScript로 작성한 Next.js App Router 코드를 [vinext](https://vinext.dev
 
 최대 8개 요청을 동시에 보내고, 한 곳이 실패해도 나머지 결과는 그대로 보여 줍니다.
 
+### 조회 결과 저장
+
+공공 API는 가끔 응답 없이 멈춥니다. 요청마다 7초 안에 응답이 없으면 한 번 더 시도하고, 그래도 실패하면 그 출처의 마지막 성공 결과를 "○○ 저장 기준" 표시와 함께 보여 줍니다. 저장된 결과가 없으면 조회 실패로 표시합니다.
+
+| 배포처 | 저장소 |
+|---|---|
+| 내 서버 (Node) | SQLite 파일 `data/bizno.db` (`SQLITE_PATH`로 위치 변경). git에는 올라가지 않습니다. |
+| Cloudflare Workers | D1 데이터베이스 `bizno-lookup`. 첫 배포 때 자동으로 만들어집니다. |
+| Vercel | 파일을 남길 수 없어 저장 없이 동작합니다. |
+
 ## 시작하기
 
 필요한 것: Node.js 22.18 이상, 공공데이터포털 계정.
@@ -108,7 +118,7 @@ npx cf workers secrets update DATA_GO_KR_KEY --worker bizno-lookup --type secret
 GET /api/lookup?bizno=1234567890
 ```
 
-하이픈은 넣어도 되고 빼도 됩니다. `bizType`을 뺀 각 항목은 `ok: true`이면 데이터를, `ok: false`이면 `error` 메시지를 담습니다.
+하이픈은 넣어도 되고 빼도 됩니다. `bizType`을 뺀 각 항목은 `ok: true`이면 데이터를, `ok: false`이면 `error` 메시지를 담습니다. `ok: true`인데 `savedAt`(ISO 시각)이 있으면 실시간 조회에 실패해 저장된 결과를 돌려준 것입니다.
 
 ```json
 {
@@ -144,7 +154,7 @@ app/                  페이지·레이아웃·전역 CSS, API 라우트(app/api
 components/           화면 컴포넌트
   cards/              출처별 결과 카드
   lucian/             Lucian UX/UI 요소 (#025 입력, #439 카드, #072 알림, #008 복사, #436 창)
-lib/                  서버 조회 로직(출처별 파일), 표시용 포맷, 테스트
+lib/                  서버 조회 로직(출처별 파일), 저장소(store.ts: SQLite, store.d1.ts: D1), 표시용 포맷, 테스트
 vendor/lucian-icons/  Lucian Icons (배포본 JS 그대로 둔다)
 types.d.ts            CSS import·Lucian 아이콘 태그 타입 선언
 deploy/cloudflare/    Cloudflare 배포 설정과 스크립트
@@ -152,6 +162,7 @@ deploy/cloudflare/    Cloudflare 배포 설정과 스크립트
 
 ## 제한
 
+- 저장된 결과로 대신하는 조건은 시간 초과뿐 아니라 모든 조회 실패(인증키 오류 포함)입니다. 화면에는 저장 시각이 함께 나옵니다.
 - API별로 100건 × 10쪽(1,000건)까지만 가져옵니다. 넘으면 잘린 결과 대신 오류를 표시합니다.
 - 나라장터 업종 중 업종명이 비어 있는 폐지 코드는 응답에서 뺍니다.
 - 법인등록번호는 금융위원회 기업기본정보에 있는 법인만 나옵니다. 사업자번호별 이력은 최근 100건까지만 봅니다.
