@@ -2,21 +2,14 @@
 import { useState } from 'react';
 import { fmtDate, prdName, prdNo } from '../../lib/format';
 import type { Row } from '../../lib/http';
-import { Alert } from '../lucian/Alert';
 import { CopyButton } from '../lucian/CopyButton';
 import { Modal } from '../lucian/Modal';
+import { NoData } from '../lucian/NoData';
 import { Kv, Pill } from '../ui';
 
 export function G2bCard({ basic: b, industries, products }: { basic: Row | null; industries: Row[]; products: Row[] }) {
   const [showProducts, setShowProducts] = useState(false);
-  if (!b)
-    return (
-      <div>
-        <Alert kind="warn" title="나라장터에 등록되지 않은 업체예요">
-          조달업체로 등록돼 있지 않거나 등록 정보가 아직 반영되지 않았어요.
-        </Alert>
-      </div>
-    );
+  if (!b) return <NoData>나라장터에 등록되지 않은 업체예요. 조달업체로 등록돼 있지 않거나 등록 정보가 아직 반영되지 않았어요.</NoData>;
   const ind = [...industries].sort((a, c) => Number(c.rprsntIndstrytyYn === 'Y') - Number(a.rprsntIndstrytyYn === 'Y'));
   return (
     <>

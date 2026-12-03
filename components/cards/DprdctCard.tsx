@@ -2,10 +2,11 @@
 import { fmtDate, prdName, prdNo } from '../../lib/format';
 import type { Row } from '../../lib/http';
 import { Alert } from '../lucian/Alert';
+import { NoData } from '../lucian/NoData';
 import { Dday, Pill } from '../ui';
 
 export function DprdctCard({ items, products, g2bOk }: { items: Row[]; products: Row[]; g2bOk: boolean }) {
-  if (!items.length) return <p className="none">오늘 기준으로 유효한 직접생산확인증명서가 없어요.</p>;
+  if (!items.length) return <NoData>오늘 기준으로 유효한 직접생산확인증명서가 없어요.</NoData>;
   const reg = new Map(products.map((p): [string, string] => [prdNo(p), prdName(p)]).filter(([no]) => no));
   const missing = g2bOk ? items.filter((it) => !reg.has(it.detailPrdnmNo)).length : 0;
   const sorted = [...items].sort((a, b) => String(a.validPdEndDe).localeCompare(String(b.validPdEndDe)));

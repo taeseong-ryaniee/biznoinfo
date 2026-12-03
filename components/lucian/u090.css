@@ -1,0 +1,13 @@
+/* Lucian UX/UI Prompt #090 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#090 */
+/* 플러그 오류 위젯 — 대기 상태의 빠진 플러그와 제목·설명만 가져와 '데이터 없음' 카드에 씀 (재시도·차트는 쓰지 않음) */
+.u090-err{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px 0 6px}
+.u090-plug{width:220px;height:70px;overflow:visible}
+.u090-cord{fill:none;stroke:var(--ux-ink-3);stroke-width:4;stroke-linecap:round}
+.u090-pr{stroke:var(--ux-ink-2);stroke-width:4.5;stroke-linecap:round}
+.u090-bd{fill:var(--ux-ink)}
+.u090-hole{stroke:var(--ux-surface);stroke-width:3;stroke-linecap:round}
+.u090-led{fill:var(--ux-danger)}
+.u090-L{transform:translateX(-10px)}
+.u090-R{transform:translateX(8px)}
+.u090-t{margin:16px 0 0;font-size:17px;font-weight:850;letter-spacing:-.035em}
+.u090-s{margin:5px 0 0;font-size:13px;font-weight:600;line-height:1.5;color:var(--ux-ink-3)}
