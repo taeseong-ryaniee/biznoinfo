@@ -1,6 +1,7 @@
 {
   "name": "biznoinfo",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "vp dev",
