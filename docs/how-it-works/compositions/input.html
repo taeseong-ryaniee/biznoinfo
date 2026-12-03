@@ -1,0 +1,69 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Paperlogy";
+      src: url("assets/fonts/paperlogy-800.woff2") format("woff2");
+      font-weight: 800;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+    }
+    #in-title {
+      position: absolute;
+      left: 240px;
+      top: 230px;
+      font: 800 64px/1.2 "Paperlogy";
+      letter-spacing: -0.02em;
+      color: #16151b;
+    }
+    #in-form {
+      position: absolute;
+      left: 240px;
+      top: 430px;
+      width: 1440px;
+      height: 288px;
+    }
+    #in-form img {
+      position: absolute;
+      inset: 0;
+      width: 1440px;
+      height: 288px;
+      opacity: 0;
+    }
+    #in-form #in-0 {
+      opacity: 1;
+    }
+    /* 조회하기 버튼 위치(캡처 기준)에 겹치는 눌림 표시 */
+    #in-press {
+      position: absolute;
+      left: 682px;
+      top: 166px;
+      width: 204px;
+      height: 100px;
+      border-radius: 28px;
+      border: 5px solid #6a57f2;
+      opacity: 0;
+    }
+  </style>
+  <div id="root" data-composition-id="input" data-width="1920" data-height="1080">
+    <h1 id="in-title">사업자등록번호를 넣고 조회하면</h1>
+    <div id="in-form">
+      <img id="in-0" src="assets/input-0.png" alt="" />
+      <img id="in-3" src="assets/input-3.png" alt="" />
+      <img id="in-5" src="assets/input-5.png" alt="" />
+      <img id="in-8" src="assets/input-8.png" alt="" />
+      <img id="in-10" src="assets/input-10.png" alt="" />
+      <div id="in-press"></div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // 실제 화면을 글자 수별로 찍어 둔 것을 차례로 바꿔 타이핑을 보여 준다.
+    [["#in-3", 0.75], ["#in-5", 1.05], ["#in-8", 1.35], ["#in-10", 1.65]].forEach(([id, t]) => tl.set(id, { opacity: 1 }, t));
+    tl.fromTo("#in-press", { opacity: 0, scale: 1.25 }, { opacity: 1, scale: 1, duration: 0.25, ease: "power2.out" }, 2.1);
+    tl.to("#in-press", { opacity: 0, scale: 0.94, duration: 0.3, ease: "power2.in" }, 2.4);
+    tl.to("#root", { opacity: 0, duration: 0.2, ease: "power1.in" }, 2.75);
+    window.__timelines["input"] = tl;
+  </script>
+</template>

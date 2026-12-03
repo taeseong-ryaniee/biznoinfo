@@ -1,0 +1,48 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Paperlogy";
+      src: url("assets/fonts/paperlogy-800.woff2") format("woff2");
+      font-weight: 800;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+    }
+    #rs-title {
+      position: absolute;
+      left: 260px;
+      top: 96px;
+      font: 800 56px/1.2 "Paperlogy";
+      letter-spacing: -0.02em;
+      color: #16151b;
+    }
+    #rs-frame {
+      position: absolute;
+      left: 260px;
+      top: 210px;
+      width: 1400px;
+      height: 800px;
+      overflow: hidden;
+      border-radius: 28px;
+      background: #f4f2ee;
+      box-shadow: 0 0 0 2px rgba(22, 21, 27, 0.09), 0 30px 60px -34px rgba(40, 30, 80, 0.35);
+    }
+    #rs-page {
+      width: 1400px;
+      height: 2043px;
+      display: block;
+    }
+  </style>
+  <div id="root" data-composition-id="result" data-width="1920" data-height="1080">
+    <h1 id="rs-title">번호 하나로 결과를 한 화면에</h1>
+    <div id="rs-frame" data-layout-allow-overflow><img id="rs-page" src="assets/result.png" alt="" /></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#rs-title", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0.05);
+    tl.fromTo("#rs-frame", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 0.1);
+    tl.fromTo("#rs-page", { y: 0 }, { y: -640, duration: 1.7, ease: "power2.inOut" }, 0.7);
+    window.__timelines["result"] = tl;
+  </script>
+</template>
