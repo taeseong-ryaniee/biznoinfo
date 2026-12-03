@@ -20,7 +20,7 @@ const CARDS = [
 
 function CardBody({ id, d }) {
   const fail = (name, error) => <FailNote title={`${name} 조회에 실패했어요`} log={error} />;
-  if (id === 'nts') return d.nts.ok ? <NtsCard n={d.nts.data} type={d.bizType} corp={d.corp} /> : fail('국세청', d.nts.error);
+  if (id === 'nts') return d.nts.ok ? <NtsCard n={d.nts.data} type={d.bizType} corp={d.corp} employ={d.employ} /> : fail('국세청', d.nts.error);
   if (id === 'women') return d.women.ok ? <WomenCard items={d.women.items} /> : fail('여성기업 확인', d.women.error);
   if (id === 'dprdct')
     return d.dprdct.ok ? (
@@ -58,7 +58,7 @@ export function LookupApp() {
     <main className="ux page">
       <header className="hero">
         <h1>계약 업체 조회</h1>
-        <p>사업자등록번호 하나로 개인·법인 구분, 국세청 사업자 상태, 나라장터 등록, 직접생산 확인, 여성기업 확인을 한 번에 봅니다.</p>
+        <p>사업자등록번호 하나로 개인·법인 구분, 업종, 국세청 사업자 상태, 나라장터 등록, 직접생산 확인, 여성기업 확인을 한 번에 봅니다.</p>
       </header>
       <BiznoForm loading={loading} onSearch={search} />
       {phase !== 'idle' && (

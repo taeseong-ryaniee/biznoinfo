@@ -1,5 +1,6 @@
 // 국세청 사업자 상태 카드.
 import { fmtCrno, fmtDate } from '../../lib/format.js';
+import { ksicSection } from '../../lib/ksic.js';
 import { Alert } from '../lucian/Alert.jsx';
 import { Kv, Pill } from '../ui.jsx';
 
@@ -9,7 +10,26 @@ export const NtsPill = ({ n }) => (TONE[n.b_stt_cd] ? <Pill tone={TONE[n.b_stt_c
 const TYPE_TONE = { 법인: 'blue', 개인: 'acc', 기타: 'teal' };
 export const BizTypePill = ({ type }) => <Pill tone={TYPE_TONE[type.kind]}>{type.kind === '기타' ? type.detail : `${type.kind}사업자`}</Pill>;
 
-export function NtsCard({ n, type, corp }) {
+// 고용보험 사업장의 업종을 중복 없이, 상시인원이 많은 업종부터 모은다(인원은 정렬에만 쓴다).
+function industryList(employ) {
+  const byName = new Map();
+  for (const s of employ.ok ? employ.sites : []) {
+    if (!s.gyEopjongNm) continue;
+    const g = byName.get(s.gyEopjongNm) || { name: s.gyEopjongNm, code: s.gyEopjongCd, n: 0 };
+    g.n += Number(s.sangsiInwonCnt || 0);
+    byName.set(g.name, g);
+  }
+  return [...byName.values()].sort((a, b) => b.n - a.n);
+}
+
+const lines = (texts) =>
+  texts.map((t) => (
+    <span key={t} className="line">
+      {t}
+    </span>
+  ));
+
+export function NtsCard({ n, type, corp, employ }) {
   if (!n.b_stt_cd)
     return (
       <div>
@@ -18,6 +38,7 @@ export function NtsCard({ n, type, corp }) {
         </Alert>
       </div>
     );
+  const inds = industryList(employ); // 업태는 업종코드의 표준산업분류 대분류
   return (
     <>
       <div>
@@ -28,6 +49,9 @@ export function NtsCard({ n, type, corp }) {
         {type.kind === '법인' && (
           <Kv k="법인등록번호">{!corp.ok ? '조회 실패' : corp.crno ? <span className="mono">{fmtCrno(corp.crno)}</span> : '금융위 자료에 없음'}</Kv>
         )}
+        <Kv k="업태/업종">
+          {inds.length ? lines(inds.map((i) => [ksicSection(i.code), i.name].filter(Boolean).join('/'))) : employ.ok ? '공개 자료 없음' : '조회 실패'}
+        </Kv>
         <Kv k="과세유형">{n.tax_type}</Kv>
         {n.end_dt && <Kv k="폐업일">{fmtDate(n.end_dt)}</Kv>}
         {n.tax_type_change_dt && <Kv k="과세유형 전환일">{fmtDate(n.tax_type_change_dt)}</Kv>}
