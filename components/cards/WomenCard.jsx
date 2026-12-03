@@ -1,0 +1,16 @@
+// 여성기업 확인서 카드.
+import { fmtDate } from '../../lib/format.js';
+import { Dday, Kv } from '../ui.jsx';
+
+export function WomenCard({ items }) {
+  if (!items.length) return <p className="none">오늘 기준으로 유효한 여성기업 확인서가 없어요.</p>;
+  return items.map((w, i) => (
+    <dl key={i} className="kv">
+      <Kv k="유효기간">
+        {fmtDate(w.validPdBeginDe)} ~ {w.validPdEndDe ? fmtDate(w.validPdEndDe) : '기한 없음'} <Dday end={w.validPdEndDe} />
+      </Kv>
+      <Kv k="인증일">{fmtDate(w.certfcDe)}</Kv>
+      <Kv k="인증기관">{w.issuInstt}</Kv>
+    </dl>
+  ));
+}

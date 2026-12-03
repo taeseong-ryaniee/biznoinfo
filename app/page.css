@@ -1,0 +1,46 @@
+/* 페이지 레이아웃과 결과 카드 */
+body{margin:0;background:var(--ux-page)}
+.page{max-width:1080px;margin:0 auto;padding:60px 20px 104px}
+.hero h1,.summary h2,.card-h h3{font-family:"Paperlogy","Wanted Sans Variable",sans-serif}
+.hero h1{margin:0;font-size:36px;font-weight:800;letter-spacing:-.03em}
+.hero p{margin:10px 0 30px;font-size:17px;line-height:1.6;color:var(--ux-ink-2)}
+.summary{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:40px 0 0}
+.summary h2{margin:0 6px 0 0;font-size:26px;font-weight:800;letter-spacing:-.03em}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:18px;margin-top:20px}
+.card{min-width:0;padding:22px;border-radius:24px;background:var(--ux-surface);box-shadow:0 0 0 1px var(--ux-line),0 24px 50px -34px var(--ux-shadow-strong)}
+.card-h{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.card-h h3{margin:0;font-size:20px;font-weight:700;letter-spacing:-.02em}
+.card-h .src{margin-left:auto;font-size:13.5px;font-weight:650;color:var(--ux-ink-2)}
+.pill{--c:var(--ux-ink-2);display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:999px;font-size:14px;font-weight:750;white-space:nowrap;color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 24%,transparent)}
+.pill.sm{height:25px;padding:0 9px;font-size:13px}
+.ok{--c:var(--ux-mint)}.warn{--c:var(--ux-warn)}.bad{--c:var(--ux-danger)}.acc{--c:var(--ux-accent)}
+/* 배지 색을 다양하게: Lucian 토큰에 없는 색 셋을 더한다. 없음·아님은 기본(회색) */
+:root{--pill-pink:#C2307A;--pill-teal:#0B7F8C;--pill-amber:#A86412}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pill-pink:#FF8FC8;--pill-teal:#66D9E6;--pill-amber:#F2BE5C}}
+:root[data-theme="dark"]{--pill-pink:#FF8FC8;--pill-teal:#66D9E6;--pill-amber:#F2BE5C}
+.blue{--c:var(--ux-accent-2)}.pink{--c:var(--pill-pink)}.teal{--c:var(--pill-teal)}.amber{--c:var(--pill-amber)}
+/* 라이트 모드에서 배지 글자가 4.5:1 대비를 넘도록 글자색만 어둡게 섞는다 */
+.pill{color:light-dark(color-mix(in srgb,var(--c) 72%,#000),var(--c))}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:10px 18px;margin:16px 0 0;font-size:16px}
+.kv dt{color:var(--ux-ink-2);font-weight:600}
+.kv dd{margin:0;font-weight:600;min-width:0}
+.sub{margin:22px 0 8px;font-size:14.5px;font-weight:750;color:var(--ux-ink-2);display:flex;gap:6px;align-items:center;min-height:36px}
+.sub .u008-at,.sub .open-btn{margin-left:auto}
+.open-btn{height:36px;padding:0 14px;border:0;border-radius:10px;background:var(--ux-surface-2);color:var(--ux-ink);font-size:14.5px;font-weight:700;transition:background-color .2s var(--ux-ease),transform .45s var(--ux-spring)}
+.open-btn:hover{background:var(--ux-surface-3)}
+.open-btn:active{transform:scale(.95)}
+.sub small{color:var(--ux-ink-2);font-weight:650}
+.rows{margin:0;padding:0;list-style:none;border-top:1px solid var(--ux-line)}
+.rows li{display:flex;align-items:center;gap:10px;padding:12px 2px;border-bottom:1px solid var(--ux-line);font-size:16px}
+.rows .main{flex:1;min-width:0}
+.rows .main b{display:block;font-weight:700}
+.rows .meta{display:block;margin-top:3px;font-size:14px;color:var(--ux-ink-2)}
+.rows .note{display:block;margin-top:4px;font-size:14px;color:var(--ux-ink-2)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px}
+.none{margin:12px 0 0;font-size:16px;color:var(--ux-ink-2)}
+.scroll{max-height:380px;overflow:auto}
+@media (max-width:760px){
+  .page{padding:40px 16px 80px}
+  .hero h1{font-size:29px}
+  .rows li{flex-wrap:wrap}
+}

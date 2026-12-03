@@ -1,0 +1,17 @@
+/* Lucian UX/UI Prompt #072 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#072 */
+/* 접히는 인라인 알림 — 알림 한 줄과 '자세히' 펼침만 가져와 출처별 오류·안내에 씀 */
+.u072-a{position:relative;display:flex;gap:12px;padding:15px 13px 15px 15px;border-radius:18px;background:color-mix(in srgb,var(--c) 10%,var(--ux-surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 22%,transparent);transition:transform .4s var(--ux-ease),opacity .3s}
+.u072-a::before{content:"";position:absolute;left:0;top:15px;bottom:15px;width:3px;border-radius:0 3px 3px 0;background:var(--c)}
+.u072-ic{width:30px;height:30px;flex:none;border-radius:9px;display:grid;place-items:center;background:var(--c);color:var(--ux-accent-ink)}
+.u072-ic svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.u072-tx{flex:1;min-width:0}
+.u072-tx b{display:block;font-size:16px;font-weight:780;letter-spacing:-.02em}
+.u072-tx p{margin:4px 0 0;font-size:14px;line-height:1.5;color:var(--ux-ink-2)}
+.u072-more{margin-top:8px;border:0;padding:0;background:none;display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:750;color:var(--c)}
+.u072-more svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;transition:transform .35s var(--ux-spring)}
+.u072-more[aria-expanded="true"] svg{transform:rotate(180deg)}
+.u072-log{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s var(--ux-ease)}
+.u072-log.on{grid-template-rows:1fr}
+.u072-log>div{min-height:0;overflow:hidden}
+.u072-log code{display:block;margin-top:8px;padding:10px;border-radius:10px;background:var(--ux-surface);font:600 13px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ux-ink-2);white-space:pre-wrap;word-break:break-all}
+.u072-more:focus-visible{outline:2px solid var(--ux-accent);outline-offset:2px}

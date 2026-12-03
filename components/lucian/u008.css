@@ -1,0 +1,17 @@
+/* Lucian UX/UI Prompt #008 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#008 */
+/* 복사 버튼 체크 전환 — 버튼·말풍선·빛줄기만 가져와 업종 코드에 붙임.
+   아이콘은 lucian-copy, 버튼 46→36px, 말풍선은 스크롤 목록에서 잘리지 않게 버튼 왼쪽으로 옮김 */
+.u008-at{position:relative;flex:none;display:inline-grid}
+.u008-code{position:relative;display:inline-block;overflow:hidden;vertical-align:bottom}
+.u008-code::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 20%,color-mix(in srgb,var(--ux-mint) 30%,transparent) 50%,transparent 80%);transform:translateX(-110%);pointer-events:none}
+.u008.is-copied .u008-code::after{animation:u008-sweep .7s var(--ux-ease)}
+@keyframes u008-sweep{to{transform:translateX(110%)}}
+.u008-btn{position:relative;flex:none;width:36px;height:36px;border:0;padding:0;border-radius:10px;background:var(--ux-surface-2);color:var(--ux-ink-2);display:grid;place-items:center;transition:background-color .35s var(--ux-ease),color .35s var(--ux-ease),transform .45s var(--ux-spring)}
+.u008-btn:hover{background:var(--ux-surface-3);color:var(--ux-ink)}
+.u008-btn:active{transform:scale(.88)}
+.u008-btn:focus-visible{outline:2px solid var(--ux-accent);outline-offset:3px}
+.u008.is-copied .u008-btn{background:var(--ux-mint);color:var(--ux-accent-ink)}
+.u008-tip{position:absolute;right:calc(100% + 10px);top:50%;margin-top:-17px;padding:7px 12px;border-radius:10px;background:var(--ux-ink);color:var(--ux-page);font-size:14.5px;font-weight:650;line-height:20px;white-space:nowrap;pointer-events:none;opacity:0;transform:translateX(8px) scale(.8);transform-origin:100% 50%;transition:opacity .25s var(--ux-ease),transform .5s var(--ux-spring)}
+.u008-tip::after{content:"";position:absolute;right:-4px;top:50%;width:10px;height:10px;margin-top:-5px;background:inherit;border-radius:2px;transform:rotate(45deg)}
+.u008.is-copied .u008-tip,.u008.is-failed .u008-tip{opacity:1;transform:none}
+.u008.is-failed .u008-tip{background:var(--ux-danger)}

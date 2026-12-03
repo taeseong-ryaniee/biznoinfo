@@ -4,3 +4,11 @@ node_modules/
 .impeccable/
 .env*
 !.env.example
+dist/
+.output/
+.vercel/
+.vinext/
+.cloudflare/
+/cloudflare.config.ts
+.next/
+next-env.d.ts

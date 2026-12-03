@@ -1,0 +1,82 @@
+'use client';
+// 조회 화면 전체: 입력 → /api/lookup 호출 → 요약과 카드 4장에 나눠 보여 준다.
+import { useEffect, useRef, useState } from 'react';
+import { DprdctCard } from './cards/DprdctCard.jsx';
+import { FailNote } from './cards/FailNote.jsx';
+import { G2bCard } from './cards/G2bCard.jsx';
+import { NtsCard } from './cards/NtsCard.jsx';
+import { WomenCard } from './cards/WomenCard.jsx';
+import { BiznoForm } from './lucian/BiznoForm.jsx';
+import { loadIcons } from './lucian/icons.js';
+import { ResultCard } from './lucian/ResultCard.jsx';
+import { Summary } from './Summary.jsx';
+
+const CARDS = [
+  { id: 'nts', icon: 'lucian-receipt', title: '사업자 상태', source: '국세청' },
+  { id: 'women', icon: 'lucian-badge', title: '여성기업 확인', source: '공공구매종합정보망' },
+  { id: 'dprdct', icon: 'lucian-verified', title: '직접생산 확인 품목', source: '공공구매종합정보망', long: true },
+  { id: 'g2b', icon: 'lucian-building', title: '나라장터 등록', source: '조달청', long: true },
+];
+
+function CardBody({ id, d }) {
+  const fail = (name, error) => <FailNote title={`${name} 조회에 실패했어요`} log={error} />;
+  if (id === 'nts') return d.nts.ok ? <NtsCard n={d.nts.data} type={d.bizType} /> : fail('국세청', d.nts.error);
+  if (id === 'women') return d.women.ok ? <WomenCard items={d.women.items} /> : fail('여성기업 확인', d.women.error);
+  if (id === 'dprdct')
+    return d.dprdct.ok ? (
+      <DprdctCard items={d.dprdct.items} products={d.g2b.ok ? d.g2b.products : []} g2bOk={d.g2b.ok} />
+    ) : (
+      fail('직접생산 확인', d.dprdct.error)
+    );
+  return d.g2b.ok ? <G2bCard basic={d.g2b.basic} industries={d.g2b.industries} products={d.g2b.products} /> : fail('나라장터', d.g2b.error);
+}
+
+export function LookupApp() {
+  const [state, setState] = useState({ phase: 'idle' });
+  const ctrl = useRef(null);
+  useEffect(() => {
+    loadIcons();
+  }, []);
+
+  async function search(bn) {
+    ctrl.current?.abort();
+    const mine = (ctrl.current = new AbortController());
+    setState({ phase: 'loading' });
+    try {
+      const res = await fetch(`/api/lookup?bizno=${bn}`, { signal: mine.signal });
+      const data = await res.json();
+      if (!res.ok || data.error) throw new Error(data.error || `HTTP ${res.status}`); // Nitro(Vercel)는 오류도 200 으로 줄 수 있다
+      setState({ phase: 'done', data });
+    } catch (err) {
+      if (err.name !== 'AbortError') setState({ phase: 'failed', error: err.message });
+    }
+  }
+
+  const { phase, data, error } = state;
+  const loading = phase === 'loading';
+  return (
+    <main className="ux page">
+      <header className="hero">
+        <h1>계약 업체 조회</h1>
+        <p>사업자등록번호 하나로 개인·법인 구분, 국세청 사업자 상태, 나라장터 등록, 직접생산 확인, 여성기업 확인을 한 번에 봅니다.</p>
+      </header>
+      <BiznoForm loading={loading} onSearch={search} />
+      {phase !== 'idle' && (
+        <section aria-labelledby="corp-name">
+          <Summary data={data} />
+          <div className="grid">
+            {CARDS.map(({ id, ...card }) => (
+              <ResultCard key={id} {...card} loading={loading}>
+                {phase === 'failed' && <FailNote title="조회하지 못했어요" log={error}>잠시 후 다시 시도해 주세요.</FailNote>}
+                {data && <CardBody id={id} d={data} />}
+              </ResultCard>
+            ))}
+          </div>
+          <p className="u439-live" role="status">
+            {loading ? '불러오는 중' : phase === 'failed' ? '조회하지 못했어요' : '조회를 마쳤어요'}
+          </p>
+        </section>
+      )}
+    </main>
+  );
+}

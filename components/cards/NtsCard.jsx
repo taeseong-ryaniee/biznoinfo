@@ -1,0 +1,35 @@
+// 국세청 사업자 상태 카드.
+import { fmtDate } from '../../lib/format.js';
+import { Alert } from '../lucian/Alert.jsx';
+import { Kv, Pill } from '../ui.jsx';
+
+const TONE = { '01': 'ok', '02': 'warn', '03': 'bad' }; // 계속·휴업·폐업
+
+export const NtsPill = ({ n }) => (TONE[n.b_stt_cd] ? <Pill tone={TONE[n.b_stt_cd]}>{n.b_stt}</Pill> : <Pill tone="bad">국세청 미등록</Pill>);
+const TYPE_TONE = { 법인: 'blue', 개인: 'acc', 기타: 'teal' };
+export const BizTypePill = ({ type }) => <Pill tone={TYPE_TONE[type.kind]}>{type.kind === '기타' ? type.detail : `${type.kind}사업자`}</Pill>;
+
+export function NtsCard({ n, type }) {
+  if (!n.b_stt_cd)
+    return (
+      <div>
+        <Alert kind="bad" title="국세청에 등록되지 않은 번호예요">
+          {n.tax_type || '사업자등록번호를 다시 확인해 주세요.'}
+        </Alert>
+      </div>
+    );
+  return (
+    <>
+      <div>
+        <NtsPill n={n} /> <BizTypePill type={type} />
+      </div>
+      <dl className="kv">
+        <Kv k="사업자 구분">{type.detail}</Kv>
+        <Kv k="과세유형">{n.tax_type}</Kv>
+        {n.end_dt && <Kv k="폐업일">{fmtDate(n.end_dt)}</Kv>}
+        {n.tax_type_change_dt && <Kv k="과세유형 전환일">{fmtDate(n.tax_type_change_dt)}</Kv>}
+        {n.invoice_apply_dt && <Kv k="세금계산서 적용일">{fmtDate(n.invoice_apply_dt)}</Kv>}
+      </dl>
+    </>
+  );
+}

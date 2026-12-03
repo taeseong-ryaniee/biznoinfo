@@ -1,0 +1,18 @@
+/* Lucian UX/UI Prompt #436 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#436 */
+/* 삭제 확인 모달 — 창 모양과 튀어나오기·사라지기 움직임만 가져와 목록 창에 씀.
+   고정 무대(340×300) 대신 브라우저 <dialog> 를 화면 전체에 깔고, 창은 가운데에 둔다. 휴지통·확인 버튼은 쓰지 않음 */
+dialog.u436{padding:16px;border:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:transparent;color:inherit}
+dialog.u436[open]{display:grid;place-items:center}
+dialog.u436::backdrop{background:rgba(8,8,14,.5)}
+:root:has(dialog.u436[open]){overflow:hidden}
+.u436-d{width:min(600px,100%);max-height:min(78vh,760px);display:flex;flex-direction:column;padding:22px 22px 18px;border-radius:20px;background:var(--ux-surface);background:light-dark(var(--ux-surface),var(--ux-surface-2));box-shadow:0 0 0 1px var(--ux-line-2),0 28px 56px -24px var(--ux-shadow-strong),0 4px 12px -4px var(--ux-shadow);outline:none;transition:transform .55s cubic-bezier(.3,1.45,.5,1),opacity .3s var(--ux-ease)}
+.u436.is-gone .u436-d{transform:translateY(10px) scale(.92);opacity:0;transition:transform .32s cubic-bezier(.5,0,.75,0),opacity .26s var(--ux-ease)}
+.u436.is-pre .u436-d{transform:translateY(14px) scale(.9);opacity:0;transition:none}
+.u436-h{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.u436-h h3{margin:0;font-family:"Paperlogy","Wanted Sans Variable",sans-serif;font-size:20px;font-weight:700;letter-spacing:-.02em}
+.u436-h small{font-size:14.5px;font-weight:650;color:var(--ux-ink-2)}
+.u436-x{margin-left:auto;width:38px;height:38px;border:0;border-radius:12px;display:grid;place-items:center;background:transparent;box-shadow:inset 0 0 0 1px var(--ux-line-2);color:var(--ux-ink);transition:background-color .15s}
+.u436-x:hover{background:color-mix(in srgb,var(--ux-ink) 6%,transparent)}
+.u436-x svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.u436-x:focus-visible{outline:2px solid var(--ux-accent);outline-offset:2px}
+.u436-b{min-height:0;overflow:auto;overscroll-behavior:contain}
