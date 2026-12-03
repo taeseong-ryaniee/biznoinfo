@@ -1,5 +1,5 @@
 // 국세청 사업자 상태 카드.
-import { fmtDate } from '../../lib/format.js';
+import { fmtCrno, fmtDate } from '../../lib/format.js';
 import { Alert } from '../lucian/Alert.jsx';
 import { Kv, Pill } from '../ui.jsx';
 
@@ -9,7 +9,7 @@ export const NtsPill = ({ n }) => (TONE[n.b_stt_cd] ? <Pill tone={TONE[n.b_stt_c
 const TYPE_TONE = { 법인: 'blue', 개인: 'acc', 기타: 'teal' };
 export const BizTypePill = ({ type }) => <Pill tone={TYPE_TONE[type.kind]}>{type.kind === '기타' ? type.detail : `${type.kind}사업자`}</Pill>;
 
-export function NtsCard({ n, type }) {
+export function NtsCard({ n, type, corp }) {
   if (!n.b_stt_cd)
     return (
       <div>
@@ -25,6 +25,9 @@ export function NtsCard({ n, type }) {
       </div>
       <dl className="kv">
         <Kv k="사업자 구분">{type.detail}</Kv>
+        {type.kind === '법인' && (
+          <Kv k="법인등록번호">{!corp.ok ? '조회 실패' : corp.crno ? <span className="mono">{fmtCrno(corp.crno)}</span> : '금융위 자료에 없음'}</Kv>
+        )}
         <Kv k="과세유형">{n.tax_type}</Kv>
         {n.end_dt && <Kv k="폐업일">{fmtDate(n.end_dt)}</Kv>}
         {n.tax_type_change_dt && <Kv k="과세유형 전환일">{fmtDate(n.tax_type_change_dt)}</Kv>}

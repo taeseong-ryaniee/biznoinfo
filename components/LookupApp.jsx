@@ -20,7 +20,7 @@ const CARDS = [
 
 function CardBody({ id, d }) {
   const fail = (name, error) => <FailNote title={`${name} 조회에 실패했어요`} log={error} />;
-  if (id === 'nts') return d.nts.ok ? <NtsCard n={d.nts.data} type={d.bizType} /> : fail('국세청', d.nts.error);
+  if (id === 'nts') return d.nts.ok ? <NtsCard n={d.nts.data} type={d.bizType} corp={d.corp} /> : fail('국세청', d.nts.error);
   if (id === 'women') return d.women.ok ? <WomenCard items={d.women.items} /> : fail('여성기업 확인', d.women.error);
   if (id === 'dprdct')
     return d.dprdct.ok ? (
