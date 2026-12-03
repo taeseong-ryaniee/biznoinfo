@@ -1,25 +1,27 @@
 'use client';
 // 조회 화면 전체: 입력 → /api/lookup 호출 → 요약과 카드 4장에 나눠 보여 준다.
 import { useEffect, useRef, useState } from 'react';
-import { DprdctCard } from './cards/DprdctCard.jsx';
-import { FailNote } from './cards/FailNote.jsx';
-import { G2bCard } from './cards/G2bCard.jsx';
-import { NtsCard } from './cards/NtsCard.jsx';
-import { WomenCard } from './cards/WomenCard.jsx';
-import { BiznoForm } from './lucian/BiznoForm.jsx';
-import { loadIcons } from './lucian/icons.js';
-import { ResultCard } from './lucian/ResultCard.jsx';
-import { Summary } from './Summary.jsx';
+import { DprdctCard } from './cards/DprdctCard';
+import { FailNote } from './cards/FailNote';
+import { G2bCard } from './cards/G2bCard';
+import { NtsCard } from './cards/NtsCard';
+import { WomenCard } from './cards/WomenCard';
+import { BiznoForm } from './lucian/BiznoForm';
+import { loadIcons } from './lucian/icons';
+import { ResultCard, type CardIcon } from './lucian/ResultCard';
+import type { LookupResult } from '../lib/lookup';
+import { Summary } from './Summary';
 
-const CARDS = [
+type CardId = 'nts' | 'women' | 'dprdct' | 'g2b';
+const CARDS: { id: CardId; icon: CardIcon; title: string; source: string; long?: boolean }[] = [
   { id: 'nts', icon: 'lucian-receipt', title: '사업자 상태', source: '국세청' },
   { id: 'women', icon: 'lucian-badge', title: '여성기업 확인', source: '공공구매종합정보망' },
   { id: 'dprdct', icon: 'lucian-verified', title: '직접생산 확인 품목', source: '공공구매종합정보망', long: true },
   { id: 'g2b', icon: 'lucian-building', title: '나라장터 등록', source: '조달청', long: true },
 ];
 
-function CardBody({ id, d }) {
-  const fail = (name, error) => <FailNote title={`${name} 조회에 실패했어요`} log={error} />;
+function CardBody({ id, d }: { id: CardId; d: LookupResult }) {
+  const fail = (name: string, error: string) => <FailNote title={`${name} 조회에 실패했어요`} log={error} />;
   if (id === 'nts') return d.nts.ok ? <NtsCard n={d.nts.data} type={d.bizType} corp={d.corp} employ={d.employ} /> : fail('국세청', d.nts.error);
   if (id === 'women') return d.women.ok ? <WomenCard items={d.women.items} /> : fail('여성기업 확인', d.women.error);
   if (id === 'dprdct')
@@ -32,13 +34,14 @@ function CardBody({ id, d }) {
 }
 
 export function LookupApp() {
-  const [state, setState] = useState({ phase: 'idle' });
-  const ctrl = useRef(null);
+  type State = { phase: 'idle' | 'loading' } | { phase: 'done'; data: LookupResult } | { phase: 'failed'; error: string };
+  const [state, setState] = useState<State>({ phase: 'idle' });
+  const ctrl = useRef<AbortController>(null);
   useEffect(() => {
     loadIcons();
   }, []);
 
-  async function search(bn) {
+  async function search(bn: string) {
     ctrl.current?.abort();
     const mine = (ctrl.current = new AbortController());
     setState({ phase: 'loading' });
@@ -48,11 +51,13 @@ export function LookupApp() {
       if (!res.ok || data.error) throw new Error(data.error || `HTTP ${res.status}`); // Nitro(Vercel)는 오류도 200 으로 줄 수 있다
       setState({ phase: 'done', data });
     } catch (err) {
-      if (err.name !== 'AbortError') setState({ phase: 'failed', error: err.message });
+      if (!(err instanceof Error && err.name === 'AbortError')) setState({ phase: 'failed', error: err instanceof Error ? err.message : String(err) });
     }
   }
 
-  const { phase, data, error } = state;
+  const { phase } = state;
+  const data = state.phase === 'done' ? state.data : undefined;
+  const error = state.phase === 'failed' ? state.error : undefined;
   const loading = phase === 'loading';
   return (
     <main className="ux page">

@@ -1,12 +1,13 @@
 // 나라장터 등록 카드: 기본정보, 등록 업종(코드 복사), 공급물품(버튼을 누르면 창으로 연다).
 import { useState } from 'react';
-import { fmtDate, prdName, prdNo } from '../../lib/format.js';
-import { Alert } from '../lucian/Alert.jsx';
-import { CopyButton } from '../lucian/CopyButton.jsx';
-import { Modal } from '../lucian/Modal.jsx';
-import { Kv, Pill } from '../ui.jsx';
+import { fmtDate, prdName, prdNo } from '../../lib/format';
+import type { Row } from '../../lib/http';
+import { Alert } from '../lucian/Alert';
+import { CopyButton } from '../lucian/CopyButton';
+import { Modal } from '../lucian/Modal';
+import { Kv, Pill } from '../ui';
 
-export function G2bCard({ basic: b, industries, products }) {
+export function G2bCard({ basic: b, industries, products }: { basic: Row | null; industries: Row[]; products: Row[] }) {
   const [showProducts, setShowProducts] = useState(false);
   if (!b)
     return (
@@ -16,7 +17,7 @@ export function G2bCard({ basic: b, industries, products }) {
         </Alert>
       </div>
     );
-  const ind = [...industries].sort((a, c) => (c.rprsntIndstrytyYn === 'Y') - (a.rprsntIndstrytyYn === 'Y'));
+  const ind = [...industries].sort((a, c) => Number(c.rprsntIndstrytyYn === 'Y') - Number(a.rprsntIndstrytyYn === 'Y'));
   return (
     <>
       <dl className="kv">

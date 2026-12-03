@@ -1,10 +1,10 @@
 // 공공구매종합정보망(SMPP) 인증정보. 직접생산 확인 품목과 여성기업 확인서를 XML로 받는다.
-import { brief, getText, MAX_PAGES, parseItems, tag, today } from './http.js';
+import { brief, getText, MAX_PAGES, parseItems, tag, today, type Row } from './http';
 
 const SMPP = 'https://apis.data.go.kr/B550598/smppCertInfo';
 
-async function smppAll(op, bizno, key) {
-  const items = [];
+async function smppAll(op: string, bizno: string, key: string): Promise<Row[]> {
+  const items: Row[] = [];
   for (let page = 1; page <= MAX_PAGES; page++) {
     const xml = await getText(`${SMPP}/${op}?ServiceKey=${key}&stdrDate=${today()}&bsnmNo=${bizno}&numOfRows=100&pageNo=${page}`);
     const code = tag(xml, 'resultCode');
@@ -17,5 +17,5 @@ async function smppAll(op, bizno, key) {
   throw new Error(`${op}: 결과가 ${MAX_PAGES * 100}건을 넘어 모두 가져오지 못했습니다.`);
 }
 
-export const directProducts = (bizno, key) => smppAll('getDPrductList', bizno, key);
-export const womenCerts = (bizno, key) => smppAll('getFnrssList', bizno, key);
+export const directProducts = (bizno: string, key: string) => smppAll('getDPrductList', bizno, key);
+export const womenCerts = (bizno: string, key: string) => smppAll('getFnrssList', bizno, key);

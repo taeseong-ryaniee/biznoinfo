@@ -1,8 +1,9 @@
 // 여성기업 확인서 카드.
-import { fmtDate } from '../../lib/format.js';
-import { Dday, Kv } from '../ui.jsx';
+import { fmtDate } from '../../lib/format';
+import type { Row } from '../../lib/http';
+import { Dday, Kv } from '../ui';
 
-export function WomenCard({ items }) {
+export function WomenCard({ items }: { items: Row[] }) {
   if (!items.length) return <p className="none">오늘 기준으로 유효한 여성기업 확인서가 없어요.</p>;
   return items.map((w, i) => (
     <dl key={i} className="kv">

@@ -5,8 +5,8 @@
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, rmSync } from 'node:fs';
 
-const VITE_CONFIG = 'deploy/cloudflare/vite.config.js';
-const run = (...args) => spawnSync('npx', args, { stdio: 'inherit', shell: process.platform === 'win32' }).status ?? 1;
+const VITE_CONFIG = 'deploy/cloudflare/vite.config.ts';
+const run = (...args: string[]) => spawnSync('npx', args, { stdio: 'inherit', shell: process.platform === 'win32' }).status ?? 1;
 const args = process.argv.slice(2);
 
 copyFileSync('deploy/cloudflare/cloudflare.config.ts', 'cloudflare.config.ts');

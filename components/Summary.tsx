@@ -1,8 +1,9 @@
 // 결과 위 요약 줄: 업체명, 개인·법인과 출처별 상태 배지. 번호는 입력칸에 이미 보이므로 다시 쓰지 않는다.
-import { BizTypePill, NtsPill } from './cards/NtsCard.jsx';
-import { Pill } from './ui.jsx';
+import { BizTypePill, NtsPill } from './cards/NtsCard';
+import type { LookupResult } from '../lib/lookup';
+import { Pill } from './ui';
 
-export function Summary({ data: d }) {
+export function Summary({ data: d }: { data?: LookupResult }) {
   const basic = d?.g2b.ok ? d.g2b.basic : null;
   const unregistered = d?.nts.ok && !d.nts.data.b_stt_cd; // 국세청에 없는 번호면 개인·법인 구분도 의미가 없다
   const pills = d

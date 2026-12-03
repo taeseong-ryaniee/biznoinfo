@@ -1,6 +1,6 @@
 // 한국표준산업분류(KSIC) 업종코드 앞 두 자리(중분류)로 대분류 이름을 찾는다. 화면의 '업태'로 쓴다.
 // [이 중분류까지, 대분류 이름] 순서. 표에 없는 두 자리 번호는 KSIC 에 없는 코드라 다음 구간으로 넘어가도 문제없다.
-const SECTIONS = [
+const SECTIONS: [number, string][] = [
   [3, '농업, 임업 및 어업'],
   [8, '광업'],
   [34, '제조업'],
@@ -24,7 +24,7 @@ const SECTIONS = [
   [99, '국제 및 외국기관'],
 ];
 
-export function ksicSection(code) {
+export function ksicSection(code: string | undefined): string | null {
   const m = String(code ?? '').match(/^(\d{2})/);
-  return m && +m[1] > 0 ? SECTIONS.find(([max]) => +m[1] <= max)[1] : null;
+  return m && +m[1] > 0 ? (SECTIONS.find(([max]) => +m[1] <= max)?.[1] ?? null) : null;
 }

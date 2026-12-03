@@ -1,11 +1,12 @@
 // 직접생산 확인 품목 카드. 나라장터 공급물품과 맞춰 미등록 품목을 표시한다.
-import { fmtDate, prdName, prdNo } from '../../lib/format.js';
-import { Alert } from '../lucian/Alert.jsx';
-import { Dday, Pill } from '../ui.jsx';
+import { fmtDate, prdName, prdNo } from '../../lib/format';
+import type { Row } from '../../lib/http';
+import { Alert } from '../lucian/Alert';
+import { Dday, Pill } from '../ui';
 
-export function DprdctCard({ items, products, g2bOk }) {
+export function DprdctCard({ items, products, g2bOk }: { items: Row[]; products: Row[]; g2bOk: boolean }) {
   if (!items.length) return <p className="none">오늘 기준으로 유효한 직접생산확인증명서가 없어요.</p>;
-  const reg = new Map(products.map((p) => [prdNo(p), prdName(p)]).filter(([no]) => no));
+  const reg = new Map(products.map((p): [string, string] => [prdNo(p), prdName(p)]).filter(([no]) => no));
   const missing = g2bOk ? items.filter((it) => !reg.has(it.detailPrdnmNo)).length : 0;
   const sorted = [...items].sort((a, b) => String(a.validPdEndDe).localeCompare(String(b.validPdEndDe)));
   return (

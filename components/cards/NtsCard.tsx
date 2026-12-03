@@ -1,18 +1,22 @@
 // 국세청 사업자 상태 카드.
-import { fmtCrno, fmtDate } from '../../lib/format.js';
-import { ksicSection } from '../../lib/ksic.js';
-import { Alert } from '../lucian/Alert.jsx';
-import { Kv, Pill } from '../ui.jsx';
+import type { BizType } from '../../lib/bizType';
+import { fmtCrno, fmtDate } from '../../lib/format';
+import { ksicSection } from '../../lib/ksic';
+import { Alert } from '../lucian/Alert';
+import type { LookupResult } from '../../lib/lookup';
+import type { NtsData } from '../../lib/nts';
+import { Kv, Pill, type Tone } from '../ui';
 
-const TONE = { '01': 'ok', '02': 'warn', '03': 'bad' }; // 계속·휴업·폐업
+const TONE: Record<string, Tone> = { '01': 'ok', '02': 'warn', '03': 'bad' }; // 계속·휴업·폐업
 
-export const NtsPill = ({ n }) => (TONE[n.b_stt_cd] ? <Pill tone={TONE[n.b_stt_cd]}>{n.b_stt}</Pill> : <Pill tone="bad">국세청 미등록</Pill>);
-const TYPE_TONE = { 법인: 'blue', 개인: 'acc', 기타: 'teal' };
-export const BizTypePill = ({ type }) => <Pill tone={TYPE_TONE[type.kind]}>{type.kind === '기타' ? type.detail : `${type.kind}사업자`}</Pill>;
+export const NtsPill = ({ n }: { n: NtsData }) => (TONE[n.b_stt_cd] ? <Pill tone={TONE[n.b_stt_cd]}>{n.b_stt}</Pill> : <Pill tone="bad">국세청 미등록</Pill>);
+const TYPE_TONE: Record<BizType['kind'], Tone> = { 법인: 'blue', 개인: 'acc', 기타: 'teal' };
+export const BizTypePill = ({ type }: { type: BizType }) => <Pill tone={TYPE_TONE[type.kind]}>{type.kind === '기타' ? type.detail : `${type.kind}사업자`}</Pill>;
 
 // 고용보험 사업장의 업종을 중복 없이, 상시인원이 많은 업종부터 모은다(인원은 정렬에만 쓴다).
-function industryList(employ) {
-  const byName = new Map();
+function industryList(employ: LookupResult['employ']) {
+  type Group = { name: string; code: string; n: number };
+  const byName = new Map<string, Group>();
   for (const s of employ.ok ? employ.sites : []) {
     if (!s.gyEopjongNm) continue;
     const g = byName.get(s.gyEopjongNm) || { name: s.gyEopjongNm, code: s.gyEopjongCd, n: 0 };
@@ -22,14 +26,14 @@ function industryList(employ) {
   return [...byName.values()].sort((a, b) => b.n - a.n);
 }
 
-const lines = (texts) =>
+const lines = (texts: string[]) =>
   texts.map((t) => (
     <span key={t} className="line">
       {t}
     </span>
   ));
 
-export function NtsCard({ n, type, corp, employ }) {
+export function NtsCard({ n, type, corp, employ }: { n: NtsData; type: BizType; corp: LookupResult['corp']; employ: LookupResult['employ'] }) {
   if (!n.b_stt_cd)
     return (
       <div>

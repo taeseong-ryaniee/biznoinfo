@@ -2,12 +2,14 @@ import './tokens.css';
 import './fonts.css';
 import './page.css';
 
+import type { ReactNode } from 'react';
+
 export const metadata = {
   title: '계약 업체 조회',
   robots: { index: false },
 };
 
-export default function RootLayout({ children }) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="ko">
       <head>

@@ -1,18 +1,30 @@
 // Lucian UX/UI Prompt #436 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#436
 // 목록 창: 열면 창이 튀어나오고, 닫기·Esc·바깥 클릭이면 부드럽게 사라진다. 배경 차단과 포커스 가두기는 <dialog> 가 맡는다.
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useRef, type ReactNode } from 'react';
 import './u436.css';
 
-export function Modal({ open, onClose, title, count, children }) {
-  const ref = useRef(null);
+export function Modal({
+  open,
+  onClose,
+  title,
+  count,
+  children,
+}: {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  count?: number;
+  children: ReactNode;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
   useEffect(() => {
-    const dlg = ref.current;
+    const dlg = ref.current!;
     if (open && !dlg.open) {
       dlg.classList.add('is-pre');
       dlg.showModal();
-      dlg.querySelector('.u436-b').scrollTop = 0; // 닫아도 DOM 이 남아 이전 스크롤 위치가 남는다. 열린 뒤에야 바꿀 수 있다
+      dlg.querySelector('.u436-b')!.scrollTop = 0; // 닫아도 DOM 이 남아 이전 스크롤 위치가 남는다. 열린 뒤에야 바꿀 수 있다
       void dlg.offsetWidth;
       dlg.classList.remove('is-pre');
     } else if (!open && dlg.open) {

@@ -1,11 +1,11 @@
 import { expect, test, vi } from 'vite-plus/test';
-import { bizType } from './bizType.js';
-import { daysLeft, fmtCrno, fmtDate } from './format.js';
-import { corpRegNo } from './fsc.js';
-import { getText, parseItems } from './http.js';
-import { employSites } from './kcomwel.js';
-import { ksicSection } from './ksic.js';
-import { lookup } from './lookup.js';
+import { bizType } from './bizType';
+import { daysLeft, fmtCrno, fmtDate } from './format';
+import { corpRegNo } from './fsc';
+import { getText, parseItems } from './http';
+import { employSites } from './kcomwel';
+import { ksicSection } from './ksic';
+import { lookup } from './lookup';
 
 test('사업자번호 가운데 두 자리로 개인·법인을 가른다', () => {
   expect(bizType('1248100998')).toEqual({ kind: '법인', detail: '영리법인 본점' });
@@ -37,7 +37,7 @@ test('잘못된 번호는 400, 키가 없으면 500', async () => {
 });
 
 test('법인등록번호는 사업자번호가 정확히 같은 행 중 최근 자료에서 꺼낸다', async () => {
-  const reply = (item) => vi.stubGlobal('fetch', async () => new Response(JSON.stringify({ response: { header: { resultCode: '00' }, body: { items: item } } })));
+  const reply = (item: unknown) => vi.stubGlobal('fetch', async () => new Response(JSON.stringify({ response: { header: { resultCode: '00' }, body: { items: item } } })));
   reply({ item: [
     { bzno: '1248100998', crno: '1111110000001', lastOpegDt: '20200101' },
     { bzno: '1248100998', crno: '1301110006246', lastOpegDt: '20261202' },
@@ -52,7 +52,7 @@ test('법인등록번호는 사업자번호가 정확히 같은 행 중 최근 �
 });
 
 test('고용보험 사업장은 사업자번호가 같은 행만 받고, 오류 응답은 메시지로 던진다', async () => {
-  const reply = (xml) => vi.stubGlobal('fetch', async () => new Response(xml));
+  const reply = (xml: string) => vi.stubGlobal('fetch', async () => new Response(xml));
   reply('<response><header><resultCode>00</resultCode></header><body><items><item><saeopjaDrno>1248100998</saeopjaDrno><gyEopjongNm>일반 통신 공사업</gyEopjongNm></item><item><saeopjaDrno>9999999999</saeopjaDrno></item></items></body></response>');
   expect(await employSites('1248100998', 'k')).toEqual([{ saeopjaDrno: '1248100998', gyEopjongNm: '일반 통신 공사업' }]);
   reply('<OpenAPI_ServiceResponse><cmmMsgHeader><returnAuthMsg>SERVICE_KEY_IS_NOT_REGISTERED_ERROR</returnAuthMsg></cmmMsgHeader></OpenAPI_ServiceResponse>');

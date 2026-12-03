@@ -3,25 +3,29 @@
 import { useEffect, useRef } from 'react';
 import './u008.css';
 
-export function CopyButton({ text, label }) {
-  const btn = useRef(null);
-  const tip = useRef(null);
-  const timer = useRef(0);
+/** lucian 아이콘 웹 컴포넌트가 상태 애니메이션용으로 노출하는 메서드. */
+type LucianIcon = HTMLElement & { setState?: (state: string) => void };
+
+export function CopyButton({ text, label }: { text: string; label: string }) {
+  const btn = useRef<HTMLButtonElement>(null);
+  const tip = useRef<HTMLSpanElement>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  function done(ok) {
-    const root = btn.current.closest('.u008');
-    const ic = btn.current.querySelector('lucian-copy');
+  function done(ok: boolean) {
+    const root = btn.current!.closest<HTMLElement>('.u008')!;
+    const ic = btn.current!.querySelector<LucianIcon>('lucian-copy');
+    const tipEl = tip.current!;
     clearTimeout(timer.current);
     root.classList.remove('is-copied', 'is-failed');
     void root.offsetWidth;
     root.classList.add(ok ? 'is-copied' : 'is-failed');
-    tip.current.textContent = ok ? '복사됨' : '복사하지 못했어요';
+    tipEl.textContent = ok ? '복사됨' : '복사하지 못했어요';
     ic?.setState?.(ok ? 'copied' : 'idle');
     timer.current = setTimeout(() => {
       if (!root.isConnected) return;
       root.classList.remove('is-copied', 'is-failed');
-      tip.current.textContent = '';
+      tipEl.textContent = '';
       ic?.setState?.('idle');
     }, 1800);
   }

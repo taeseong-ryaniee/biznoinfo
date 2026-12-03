@@ -2,7 +2,7 @@
 
 사업자등록번호 10자리로 계약 업체 정보를 한 번에 조회하는 웹 앱입니다. 내 서버(Node), Vercel, Cloudflare Workers 중 원하는 곳에 배포할 수 있습니다.
 
-Next.js App Router 코드를 [vinext](https://vinext.dev/)로 Vite 위에서 빌드하고, 도구는 [Vite+](https://viteplus.dev/)(`vp`)를 씁니다.
+TypeScript로 작성한 Next.js App Router 코드를 [vinext](https://vinext.dev/)로 Vite 위에서 빌드하고, 도구는 [Vite+](https://viteplus.dev/)(`vp`)를 씁니다.
 
 ## 조회 항목
 
@@ -20,7 +20,7 @@ Next.js App Router 코드를 [vinext](https://vinext.dev/)로 Vite 위에서 빌
 
 ## 시작하기
 
-필요한 것: Node.js 22 이상, 공공데이터포털 계정.
+필요한 것: Node.js 22.18 이상, 공공데이터포털 계정.
 
 ### 1. 인증키 발급
 
@@ -134,17 +134,19 @@ GET /api/lookup?bizno=1234567890
 | `npm run build` | Node용 빌드 (`vp build`) |
 | `npm start` | 빌드 결과 실행 (`vinext start`) |
 | `npm test` | 단위 테스트 (`vp test`) |
+| `npm run typecheck` | 타입 검사 (`tsc`) |
 | `npm run deploy:cloudflare` | Cloudflare Workers 배포 |
 
 ## 구조
 
 ```
-app/                  페이지·레이아웃·전역 CSS, API 라우트(app/api/lookup/route.js)
+app/                  페이지·레이아웃·전역 CSS, API 라우트(app/api/lookup/route.ts)
 components/           화면 컴포넌트
   cards/              출처별 결과 카드
   lucian/             Lucian UX/UI 요소 (#025 입력, #439 카드, #072 알림, #008 복사, #436 창)
 lib/                  서버 조회 로직(출처별 파일), 표시용 포맷, 테스트
-vendor/lucian-icons/  Lucian Icons
+vendor/lucian-icons/  Lucian Icons (배포본 JS 그대로 둔다)
+types.d.ts            CSS import·Lucian 아이콘 태그 타입 선언
 deploy/cloudflare/    Cloudflare 배포 설정과 스크립트
 ```
 
