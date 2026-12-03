@@ -1,8 +1,6 @@
 # bizno-lookup
 
-사업자등록번호 10자리로 계약 업체 정보를 한 번에 조회하는 Cloudflare Worker.
-
-배포 주소: https://bizno-lookup.taeseong-culture.workers.dev/
+사업자등록번호 10자리로 계약 업체 정보를 한 번에 조회하는 웹 페이지입니다. Cloudflare Workers 무료 플랜에 그대로 배포할 수 있습니다.
 
 ## 조회 항목
 
@@ -15,44 +13,61 @@
 
 6개 요청을 동시에 보내고, 한 곳이 실패해도 나머지 결과는 그대로 보여 줍니다.
 
-## 준비
+## 사용법
 
-1. [공공데이터포털](https://www.data.go.kr)에서 위 3개 서비스를 활용신청합니다.
-2. 마이페이지의 **일반 인증키(Decoding)** 를 복사합니다. Encoding 키(`%` 포함)를 넣어도 동작합니다.
+필요한 것: Node.js 20 이상, Cloudflare 계정, 공공데이터포털 계정.
 
-## 로컬 실행
+### 1. 인증키 발급
 
-```bash
-cp .env.example .env
-```
+[공공데이터포털](https://www.data.go.kr)에서 위 표의 서비스 3개를 활용신청하고, 마이페이지의 **일반 인증키(Decoding)** 를 복사합니다. Encoding 키(`%` 포함)를 넣어도 동작합니다.
 
-`.env`의 `DATA_GO_KR_KEY` 값을 인증키로 바꾼 뒤 실행합니다.
+### 2. 코드 받기
 
 ```bash
-npx wrangler dev
+git clone https://github.com/taeseong-ryaniee/bizno-lookup.git
 ```
-
-`.dev.vars`가 있으면 Wrangler는 `.env`를 읽지 않습니다. 둘 중 하나만 쓰세요. 두 파일 모두 git에 올라가지 않습니다.
-
-## 배포
-
-인증키는 Worker secret으로 한 번만 등록합니다.
 
 ```bash
-npx wrangler secret put DATA_GO_KR_KEY
+cd bizno-lookup
 ```
+
+Worker 이름을 바꾸려면 `wrangler.jsonc`의 `name`을 고칩니다.
+
+### 3. 배포
 
 ```bash
 npx wrangler deploy
 ```
 
+처음 실행하면 브라우저가 열리고 Cloudflare 로그인을 요청합니다.
+
+### 4. 인증키 등록
+
+```bash
+npx wrangler secret put DATA_GO_KR_KEY
+```
+
+프롬프트에 1번에서 복사한 키를 붙여 넣습니다. 키는 Cloudflare에만 저장되고 브라우저로 전달되지 않습니다.
+
+### 5. 접속
+
+`https://<Worker 이름>.<내 서브도메인>.workers.dev` 로 접속합니다. 주소는 3번 배포 결과에 표시됩니다.
+
+## 환경변수
+
+| 이름 | 설명 |
+|---|---|
+| `DATA_GO_KR_KEY` | 공공데이터포털 일반 인증키. 형식은 `.env.example` 참고 |
+
 ## API
+
+화면 없이 JSON만 받을 수도 있습니다.
 
 ```
 GET /api/lookup?bizno=1234567890
 ```
 
-하이픈은 빼도 되고 넣어도 됩니다. 응답의 각 항목은 `ok: true`이면 데이터를, `ok: false`이면 `error` 메시지를 담습니다.
+하이픈은 넣어도 되고 빼도 됩니다. 응답의 각 항목은 `ok: true`이면 데이터를, `ok: false`이면 `error` 메시지를 담습니다.
 
 ```json
 {
@@ -64,8 +79,6 @@ GET /api/lookup?bizno=1234567890
   "women":  { "ok": true, "items": [] }
 }
 ```
-
-`/api/lookup` 외 경로는 `public/`의 정적 파일을 돌려줍니다.
 
 ## 구조
 
