@@ -7,6 +7,7 @@
 .u008.is-copied .u008-code::after{animation:u008-sweep .7s var(--ux-ease)}
 @keyframes u008-sweep{to{transform:translateX(110%)}}
 .u008-btn{position:relative;flex:none;width:36px;height:36px;border:0;padding:0;border-radius:10px;background:var(--ux-surface-2);color:var(--ux-ink-2);display:grid;place-items:center;transition:background-color .35s var(--ux-ease),color .35s var(--ux-ease),transform .45s var(--ux-spring)}
+.u008-btn-text{width:auto;padding:0 12px;display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;white-space:nowrap;cursor:pointer}
 .u008-btn:hover{background:var(--ux-surface-3);color:var(--ux-ink)}
 .u008-btn:active{transform:scale(.88)}
 .u008-btn:focus-visible{outline:2px solid var(--ux-accent);outline-offset:3px}

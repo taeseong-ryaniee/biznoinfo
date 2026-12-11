@@ -6,6 +6,7 @@ import { getText, parseItems } from './http';
 import { employSites } from './kcomwel';
 import { ksicSection } from './ksic';
 import { lookup, withSnapshots, type LookupResult } from './lookup';
+import { toMarkdown } from './markdown';
 import { sqliteStore } from './store';
 
 test('사업자번호 가운데 두 자리로 개인·법인을 가른다', () => {
@@ -205,4 +206,109 @@ test('성공한 출처는 저장하고, 실패한 출처는 저장된 결과와 
   const third = await withSnapshots({ ...structuredClone(base), dprdct: fail } as LookupResult, broken);
   expect(third.dprdct).toEqual(fail); // 저장소가 고장 나도 조회 결과는 그대로
   warn.mockRestore();
+});
+
+const markdownResult = {
+  bizno,
+  stdrDate: '20261211',
+  bizType: bizType(bizno),
+  nts: { ok: true, data: {
+    b_no: bizno, b_stt: '폐업자', b_stt_cd: '03', tax_type: '부가가치세 일반과세자',
+    end_dt: '20261210', tax_type_change_dt: '20250101', invoice_apply_dt: '20240101',
+  } },
+  corp: { ok: true, crno: '1301110006246' },
+  employ: { ok: true, sites: [
+    { gyEopjongNm: '통신 공사업', gyEopjongCd: '42321', sangsiInwonCnt: '12' },
+    { gyEopjongNm: '시스템 소프트웨어 개발', gyEopjongCd: '58221', sangsiInwonCnt: '8' },
+    { gyEopjongNm: '시스템 소프트웨어 개발', gyEopjongCd: '58221', sangsiInwonCnt: '7' },
+  ] },
+  women: { ok: true, items: [{ validPdBeginDe: '20261201', validPdEndDe: '', certfcDe: '20261128', issuInstt: '확인기관' }] },
+  dprdct: { ok: true, items: [
+    { detailPrdnmNo: '2000000000', validPdBeginDe: '20260101', validPdEndDe: '20271231', essntlPartclrMatter: '' },
+    { detailPrdnmNo: '1000000000', validPdBeginDe: '20260101', validPdEndDe: '20261231', essntlPartclrMatter: '설치 포함' },
+  ] },
+  g2b: { ok: true, basic: {
+    corpNm: '테스트 법인', ceoNm: '김대표', adrs: '청주시', dtlAdrs: '101호', mnfctDivNm: '제조',
+    corpBsnsDivNm: '물품', opbizDt: '20240101', rgstDt: '20240201',
+  }, industries: [
+    { indstrytyNm: '통신공사업', indstrytyCd: '0036', vldPrdExprtDt: '20991231', rprsntIndstrytyYn: 'N' },
+    { indstrytyNm: '소프트웨어사업', indstrytyCd: '1468', vldPrdExprtDt: '20270101', rprsntIndstrytyYn: 'Y' },
+  ], products: [
+    { dtilPrdctClsfcNo: '1000000000', dtilPrdctClsfcNoNm: '전산장비', rprsntPrdctClsfcNoNmYn: 'Y', mnfctYn: 'Y' },
+  ] },
+} satisfies LookupResult;
+
+test('마크다운은 네 카드의 값과 정렬을 반영한다', () => {
+  expect(toMarkdown(markdownResult)).toBe(`# 테스트 법인 (124-81-00998)
+
+조회 기준일: 2026.12.11
+
+## 사업자 상태 (국세청)
+
+- 상태: 폐업자
+- 사업자 구분: 영리법인 본점
+- 법인등록번호: 130111-0006246
+- 업태/업종:
+  - 정보통신업/시스템 소프트웨어 개발
+  - 건설업/통신 공사업
+- 과세유형: 부가가치세 일반과세자
+- 폐업일: 2026.12.10
+- 과세유형 전환일: 2025.01.01
+- 세금계산서 적용일: 2024.01.01
+
+## 여성기업 확인 (공공구매종합정보망)
+
+- 유효기간: 2026.12.01 ~ 기한 없음
+  - 인증일: 2026.11.28
+  - 인증기관: 확인기관
+
+## 직접생산 확인 품목 (공공구매종합정보망)
+
+- 전산장비 1000000000 · 2026.01.01 ~ 2026.12.31 · 나라장터 등록
+  - 특이사항: 설치 포함
+- 2000000000 · 2026.01.01 ~ 2027.12.31 · 나라장터 미등록
+
+## 나라장터 등록 (조달청)
+
+- 대표자: 김대표
+- 주소: 청주시 101호
+- 제조구분: 제조
+- 업무구분: 물품
+- 개업일: 2024.01.01
+- 나라장터 등록일: 2024.02.01
+
+### 등록 업종 (2개)
+
+- 소프트웨어사업 (1468) · 만료 2027.01.01 · 대표
+- 통신공사업 (0036)
+
+### 공급물품 (1개)
+
+- 전산장비 (1000000000) · 대표 · 제조`);
+});
+
+test.each<{ employ: LookupResult['employ']; expected: string }>([
+  { employ: undefined, expected: '불러오는 중' },
+  { employ: { ok: true, sites: [] }, expected: '공개 자료 없음' },
+  { employ: { ok: false, error: '시간 초과' }, expected: '조회 실패' },
+])('마크다운 업태/업종에 $expected 상태를 표시한다', ({ employ, expected }) => {
+  expect(toMarkdown({ ...markdownResult, employ })).toContain(`- 업태/업종: ${expected}`);
+});
+
+test('마크다운에 미등록, 빈 결과, 조회 실패, 저장 기준을 표시한다', () => {
+  const md = toMarkdown({
+    ...markdownResult,
+    nts: { ok: true, data: { ...markdownResult.nts.data, b_stt_cd: '', tax_type: '등록 이력 없음' }, savedAt: '2026-12-03T06:00:00Z' },
+    corp: { ...markdownResult.corp, savedAt: '2026-12-03T04:20:00Z' },
+    employ: { ...markdownResult.employ, savedAt: '2026-12-03T05:00:00Z' },
+    women: { ok: false, error: '시간 초과\n응답 없음' },
+    dprdct: { ok: true, items: [], savedAt: '2026-12-03T07:00:00Z' },
+    g2b: { ok: true, basic: null, industries: [], products: [], savedAt: '2026-12-03T08:00:00Z' },
+  });
+  expect(md).toContain('# 업체명 확인 불가 (124-81-00998)');
+  expect(md).toContain('(2026.12.03 13:20 저장 기준)\n\n- 상태: 국세청 미등록\n- 과세유형: 등록 이력 없음');
+  expect(md).not.toContain('법인등록번호');
+  expect(md).toContain('## 여성기업 확인 (공공구매종합정보망)\n\n- 조회 실패: 시간 초과 응답 없음');
+  expect(md).toContain('(2026.12.03 16:00 저장 기준)\n\n- 해당 없음');
+  expect(md).toContain('(2026.12.03 17:00 저장 기준)\n\n- 나라장터 미등록');
 });

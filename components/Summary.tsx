@@ -1,6 +1,8 @@
 // 결과 위 요약 줄: 업체명, 개인·법인과 출처별 상태 배지. 번호는 입력칸에 이미 보이므로 다시 쓰지 않는다.
 import { BizTypePill, NtsPill } from './cards/NtsCard';
 import type { LookupResult } from '../lib/lookup';
+import { toMarkdown } from '../lib/markdown';
+import { CopyButton } from './lucian/CopyButton';
 import { Pill } from './ui';
 
 export function Summary({ data: d }: { data?: LookupResult }) {
@@ -20,6 +22,11 @@ export function Summary({ data: d }: { data?: LookupResult }) {
     <div className="summary">
       <h2 id="corp-name">{d ? basic?.corpNm || '업체명 확인 불가' : '조회 중'}</h2>
       <span>{pills.flatMap((p, i) => (i ? [' ', p] : [p]))}</span>
+      {d && (
+        <div className="summary-copy u008">
+          <CopyButton text={toMarkdown(d)} label="조회 결과를 마크다운으로 복사">MD 복사</CopyButton>
+        </div>
+      )}
     </div>
   );
 }
