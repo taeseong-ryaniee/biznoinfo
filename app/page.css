@@ -6,8 +6,9 @@ body{margin:0;background:var(--ux-page)}
 .hero p{margin:10px 0 30px;font-size:17px;line-height:1.6;color:var(--ux-ink-2)}
 .summary{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:40px 0 0}
 .summary h2{margin:0 6px 0 0;font-size:26px;font-weight:800;letter-spacing:-.03em}
-.summary-copy{margin-left:auto;display:flex}
-.summary-copy .u008-tip{z-index:1}
+.summary-copy{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
+.summary-copy .u008-tip{z-index:1;right:0;top:auto;bottom:calc(100% + 10px);margin-top:0;transform-origin:100% 100%}
+.summary-copy .u008-tip::after{right:16px;top:auto;bottom:-4px;margin-top:0}
 .grid{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:18px;margin-top:20px}
 .card{min-width:0;padding:22px;border-radius:24px;background:var(--ux-surface);box-shadow:0 0 0 1px var(--ux-line),0 24px 50px -34px var(--ux-shadow-strong)}
 .card-h{display:flex;align-items:center;gap:10px;margin-bottom:18px}
@@ -47,7 +48,5 @@ body{margin:0;background:var(--ux-page)}
   .page{padding:40px 16px 80px}
   .hero h1{font-size:29px}
   .summary h2{overflow-wrap:anywhere}
-  .summary-copy .u008-tip{right:0;top:auto;bottom:calc(100% + 10px);margin-top:0;transform-origin:100% 100%}
-  .summary-copy .u008-tip::after{right:16px;top:auto;bottom:-4px;margin-top:0}
   .rows li{flex-wrap:wrap}
 }

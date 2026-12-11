@@ -5,6 +5,17 @@ export const onlyDigits = (s: string | undefined) => String(s ?? '').replace(/\D
 export const fmtBn = (d: string) => `${d.slice(0, 3)}-${d.slice(3, 5)}-${d.slice(5)}`;
 export const fmtCrno = (d: string) => `${d.slice(0, 6)}-${d.slice(6)}`;
 
+export function parseBiznoParam(search: string): string | null {
+  const bizno = onlyDigits(new URLSearchParams(search).get('bizno') ?? undefined);
+  return /^\d{10}$/.test(bizno) ? bizno : null;
+}
+
+export function buildShareUrl(bizno: string, baseUrl: string): string {
+  const { origin, pathname } = new URL(baseUrl);
+  const query = new URLSearchParams({ bizno: onlyDigits(bizno) });
+  return `${origin}${pathname}?${query}`;
+}
+
 export function fmtDate(s: string | undefined) {
   const d = onlyDigits(s).slice(0, 8);
   return d.length === 8 ? `${d.slice(0, 4)}.${d.slice(4, 6)}.${d.slice(6)}` : s || '-';

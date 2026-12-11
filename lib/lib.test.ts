@@ -1,6 +1,6 @@
 import { expect, test, vi } from 'vite-plus/test';
 import { bizType } from './bizType';
-import { daysLeft, fmtCrno, fmtDate, fmtDateTime } from './format';
+import { buildShareUrl, daysLeft, fmtCrno, fmtDate, fmtDateTime, parseBiznoParam } from './format';
 import { corpRegNo } from './fsc';
 import { getText, parseItems } from './http';
 import { employSites } from './kcomwel';
@@ -30,6 +30,25 @@ test('날짜·만료일 계산', () => {
   expect(fmtDateTime('2026-12-03T05:20:00.000Z')).toBe('2026.12.03 14:20');
   expect(daysLeft('20261210', Date.UTC(2026, 11, 3))).toBe(7);
   expect(daysLeft('')).toBe(null);
+});
+
+test.each<[string, string | null]>([
+  ['?bizno=1248100998', '1248100998'],
+  ['?bizno=124-81-00998', '1248100998'],
+  ['?bizno=124810099', null],
+  ['?bizno=12481009980', null],
+  ['?other=1248100998', null],
+  ['?source=search&bizno=1248100998&lang=ko', '1248100998'],
+])('공유 링크 쿼리 %s에서 사업자번호를 읽는다', (search, expected) => {
+  expect(parseBiznoParam(search)).toBe(expected);
+});
+
+test.each([
+  ['https://example.com', 'https://example.com/?bizno=1248100998'],
+  ['https://example.com/?source=search&bizno=0000000000#result', 'https://example.com/?bizno=1248100998'],
+  ['https://example.com/lookup/company', 'https://example.com/lookup/company?bizno=1248100998'],
+])('공유 링크를 %s 기반으로 만든다', (baseUrl, expected) => {
+  expect(buildShareUrl('124-81-00998', baseUrl)).toBe(expected);
 });
 
 test('잘못된 번호는 400, 키가 없으면 500', async () => {

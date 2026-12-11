@@ -6,7 +6,7 @@ import './u025.css';
 
 type LucianIcon = HTMLElement & { setState?: (state: string) => void };
 
-export function BiznoForm({ loading, onSearch }: { loading: boolean; onSearch: (bizno: string) => void }) {
+export function BiznoForm({ loading, onSearch, initialBizno }: { loading: boolean; onSearch: (bizno: string) => void; initialBizno?: string }) {
   const form = useRef<HTMLFormElement>(null);
   const icon = useRef<LucianIcon>(null);
   const onSearchRef = useRef(onSearch);
@@ -76,9 +76,13 @@ export function BiznoForm({ loading, onSearch }: { loading: boolean; onSearch: (
       lift();
       onSearchRef.current(bn);
     }, on);
+    if (initialBizno && /^\d{10}$/.test(initialBizno)) {
+      input.value = fmtBn(initialBizno);
+      check(false);
+    }
     lift();
     return () => ac.abort();
-  }, []);
+  }, [initialBizno]);
 
   useEffect(() => {
     icon.current?.setState?.(loading ? 'searching' : 'idle');

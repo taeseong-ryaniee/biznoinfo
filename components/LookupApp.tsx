@@ -1,12 +1,12 @@
 'use client';
 // 조회 화면 전체: 요약과 카드 4장을 먼저 보여 주고 고용보험 업종은 도착하면 추가한다.
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { DprdctCard } from './cards/DprdctCard';
 import { FailNote } from './cards/FailNote';
 import { G2bCard } from './cards/G2bCard';
 import { NtsCard } from './cards/NtsCard';
 import { WomenCard } from './cards/WomenCard';
-import { fmtDateTime } from '../lib/format';
+import { buildShareUrl, fmtDateTime, parseBiznoParam } from '../lib/format';
 import { Alert } from './lucian/Alert';
 import { BiznoForm } from './lucian/BiznoForm';
 import { loadIcons } from './lucian/icons';
@@ -61,12 +61,13 @@ function CardBody({ id, d }: { id: CardId; d: LookupResult }) {
 export function LookupApp() {
   type State = { phase: 'idle' | 'loading' } | { phase: 'done'; data: LookupResult } | { phase: 'failed'; error: string };
   const [state, setState] = useState<State>({ phase: 'idle' });
+  const [initialBizno, setInitialBizno] = useState<string>();
   const ctrl = useRef<AbortController>(null);
-  useEffect(() => {
-    loadIcons();
-  }, []);
 
-  async function search(bn: string) {
+  const search = useCallback(async (bn: string) => {
+    if (typeof window !== 'undefined') {
+      window.history.replaceState(null, '', buildShareUrl(bn, window.location.href));
+    }
     ctrl.current?.abort();
     const mine = (ctrl.current = new AbortController());
     setState({ phase: 'loading' });
@@ -97,7 +98,17 @@ export function LookupApp() {
     const employ = await employment;
     if (mine.signal.aborted) return;
     setState((current) => current.phase === 'done' ? { ...current, data: { ...current.data, employ } } : current);
-  }
+  }, []);
+
+  useEffect(() => {
+    loadIcons();
+    const bn = parseBiznoParam(window.location.search);
+    if (bn) {
+      setInitialBizno(bn);
+      void search(bn);
+    }
+    return () => ctrl.current?.abort();
+  }, [search]);
 
   const { phase } = state;
   const data = state.phase === 'done' ? state.data : undefined;
@@ -109,7 +120,7 @@ export function LookupApp() {
         <h1>계약 업체 조회</h1>
         <p>사업자등록번호 하나로 개인·법인 구분, 업종, 국세청 사업자 상태, 나라장터 등록, 직접생산 확인, 여성기업 확인을 한 번에 봅니다.</p>
       </header>
-      <BiznoForm loading={loading} onSearch={search} />
+      <BiznoForm loading={loading} onSearch={search} initialBizno={initialBizno} />
       {phase !== 'idle' && (
         <section aria-labelledby="corp-name">
           <Summary data={data} />

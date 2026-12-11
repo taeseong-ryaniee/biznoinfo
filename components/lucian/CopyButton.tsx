@@ -6,7 +6,7 @@ import './u008.css';
 /** lucian 아이콘 웹 컴포넌트가 상태 애니메이션용으로 노출하는 메서드. */
 type LucianIcon = HTMLElement & { setState?: (state: string) => void };
 
-export function CopyButton({ text, label, children }: { text: string; label: string; children?: ReactNode }) {
+export function CopyButton({ text, label, children }: { text: string | (() => string); label: string; children?: ReactNode }) {
   const btn = useRef<HTMLButtonElement>(null);
   const tip = useRef<HTMLSpanElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -34,7 +34,8 @@ export function CopyButton({ text, label, children }: { text: string; label: str
 
   function copy() {
     if (!navigator.clipboard || !window.isSecureContext) return done(false);
-    navigator.clipboard.writeText(text).then(() => done(true), () => done(false));
+    const value = typeof text === 'function' ? text() : text;
+    navigator.clipboard.writeText(value).then(() => done(true), () => done(false));
   }
 
   return (
