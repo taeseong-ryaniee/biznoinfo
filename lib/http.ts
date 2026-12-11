@@ -2,14 +2,14 @@
 
 export const MAX_PAGES = 10; // 100건 × 10쪽. 이보다 많으면 잘린 채로 보여 주지 않고 오류로 알린다.
 
-// 공공 API 연결이 가끔 응답 없이 멈춘다(정상 응답은 2초 안쪽). 7초 안에 끝나지 않거나 연결이 끊기면 새 연결로 한 번 더 시도한다.
-export async function getText(url: string, init: RequestInit = {}, tries = 2): Promise<string> {
+// 공공 API 요청이 제한 시간 안에 끝나지 않거나 연결이 끊기면 새 연결로 다시 시도한다.
+export async function getText(url: string, init: RequestInit = {}, tries = 2, timeoutMs = 7000): Promise<string> {
   let res: Response, text: string;
   try {
-    res = await fetch(url, { ...init, signal: AbortSignal.timeout(7000) });
+    res = await fetch(url, { ...init, signal: AbortSignal.timeout(timeoutMs) });
     text = await res.text();
   } catch (err) {
-    if (tries > 1 && err instanceof Error && (err.name === 'TimeoutError' || err.name === 'TypeError')) return getText(url, init, tries - 1);
+    if (tries > 1 && err instanceof Error && (err.name === 'TimeoutError' || err.name === 'TypeError')) return getText(url, init, tries - 1, timeoutMs);
     throw err;
   }
   if (!res.ok) throw new Error(`HTTP ${res.status} ${brief(text)}`);

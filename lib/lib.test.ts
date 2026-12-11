@@ -91,6 +91,93 @@ test('시간 초과·연결 오류는 한 번만 다시 시도하고, HTTP 오�
   vi.unstubAllGlobals();
 });
 
+test('getText는 지정한 제한 시간을 첫 요청과 재시도에 모두 적용한다', async () => {
+  const timeout = vi.spyOn(AbortSignal, 'timeout');
+  vi.stubGlobal('fetch', vi.fn().mockRejectedValueOnce(new TypeError('connection closed')).mockResolvedValueOnce(new Response('ok')));
+  try {
+    expect(await getText('http://x', {}, 2, 12000)).toBe('ok');
+    expect(timeout.mock.calls).toEqual([[12000], [12000]]);
+  } finally {
+    timeout.mockRestore();
+    vi.unstubAllGlobals();
+  }
+});
+
+const bizno = '1248100998';
+const fastSources = ['nts', 'g2b', 'dprdct', 'women', 'corp'];
+const fastOperations = [
+  'status', 'getPrcrmntCorpBasicInfo02', 'getPrcrmntCorpIndstrytyInfo02', 'getPrcrmntCorpSplyPrdctInfo02',
+  'getDPrductList', 'getFnrssList', 'getCorpOutline_V2',
+];
+const employOperation = 'getGySjBoheomBsshItem';
+const employXml = `<resultCode>00</resultCode><item><saeopjaDrno>${bizno}</saeopjaDrno></item>`;
+const lookupRequest = (query: string) => new Request(`http://x/api/lookup?bizno=${bizno}${query}`);
+
+test.each([
+  { query: '&skip=employ', sources: fastSources, operations: fastOperations },
+  { query: '', sources: [...fastSources, 'employ'], operations: [...fastOperations, employOperation] },
+])('lookup $query 호출은 요청한 출처만 조회하고 저장하며 실패 시 복원한다', async ({ query, sources, operations }) => {
+  const store = sqliteStore(':memory:');
+  const save = vi.spyOn(store, 'save');
+  const load = vi.spyOn(store, 'load');
+  const calls: string[] = [];
+  let outage = false;
+  vi.stubGlobal('fetch', async (url: string) => {
+    const op = new URL(url).pathname.split('/').at(-1)!;
+    calls.push(op);
+    if (outage) return new Response('down', { status: 503 });
+    if (op === 'status') return Response.json({ status_code: 'OK', data: [{ b_no: bizno }] });
+    if (op === employOperation) return new Response(employXml);
+    if (op === 'getDPrductList' || op === 'getFnrssList') return new Response('<resultCode>00</resultCode>');
+    return Response.json({ response: { header: { resultCode: '00' }, body: { items: [] } } });
+  });
+  try {
+    const fresh = await (await lookup(lookupRequest(query), 'k', store)).json();
+    expect(calls).toEqual(operations);
+    expect(Object.keys(fresh).sort()).toEqual(['bizno', 'bizType', 'stdrDate', ...sources].sort());
+    expect(save.mock.calls).toEqual([[bizno, sources.map((source) => [source, fresh[source]])]]);
+    expect(load).not.toHaveBeenCalled();
+    for (const source of sources) expect(fresh[source].ok).toBe(true);
+
+    outage = true;
+    const restored = await (await lookup(lookupRequest(query), 'k', store)).json();
+    expect(calls).toEqual([...operations, ...operations]);
+    expect(load.mock.calls).toEqual(sources.map((source) => [bizno, source]));
+    expect(Object.keys(restored).sort()).toEqual(Object.keys(fresh).sort());
+    for (const source of sources) expect(restored[source]).toEqual({ ...fresh[source], savedAt: expect.any(String) });
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
+test('lookup only=employ는 근로복지공단만 조회하고 저장하며 실패 시 복원한다', async () => {
+  const store = sqliteStore(':memory:');
+  const save = vi.spyOn(store, 'save');
+  const load = vi.spyOn(store, 'load');
+  const fetch = vi.fn().mockResolvedValueOnce(new Response(employXml)).mockResolvedValueOnce(new Response('down', { status: 503 }));
+  const timeout = vi.spyOn(AbortSignal, 'timeout');
+  vi.stubGlobal('fetch', fetch);
+  try {
+    const request = lookupRequest('&only=employ');
+    const fresh = { bizno, employ: { ok: true, sites: [{ saeopjaDrno: bizno }] } };
+    const res = await lookup(request, 'k', store);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual(fresh);
+    expect(save.mock.calls).toEqual([[bizno, [['employ', fresh.employ]]]]);
+    expect(load).not.toHaveBeenCalled();
+
+    const restored = await (await lookup(request, 'k', store)).json();
+    expect(restored).toEqual({ bizno, employ: { ...fresh.employ, savedAt: expect.any(String) } });
+    expect(load.mock.calls).toEqual([[bizno, 'employ']]);
+    const url = expect.stringContaining(`/${employOperation}?`);
+    expect(fetch.mock.calls.map(([calledUrl]) => calledUrl)).toEqual([url, url]);
+    expect(timeout.mock.calls).toEqual([[12000], [12000]]);
+  } finally {
+    timeout.mockRestore();
+    vi.unstubAllGlobals();
+  }
+});
+
 test('성공한 출처는 저장하고, 실패한 출처는 저장된 결과와 저장 시각으로 바꾼다', async () => {
   const store = sqliteStore(':memory:');
   const fail = { ok: false as const, error: 'The operation was aborted due to timeout' };

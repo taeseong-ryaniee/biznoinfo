@@ -1,5 +1,5 @@
 'use client';
-// 조회 화면 전체: 입력 → /api/lookup 호출 → 요약과 카드 4장에 나눠 보여 준다.
+// 조회 화면 전체: 요약과 카드 4장을 먼저 보여 주고 고용보험 업종은 도착하면 추가한다.
 import { useEffect, useRef, useState } from 'react';
 import { DprdctCard } from './cards/DprdctCard';
 import { FailNote } from './cards/FailNote';
@@ -11,7 +11,7 @@ import { Alert } from './lucian/Alert';
 import { BiznoForm } from './lucian/BiznoForm';
 import { loadIcons } from './lucian/icons';
 import { ResultCard, type CardIcon } from './lucian/ResultCard';
-import type { LookupResult } from '../lib/lookup';
+import type { LookupEmployResult, LookupResult } from '../lib/lookup';
 import { Summary } from './Summary';
 
 type CardId = 'nts' | 'women' | 'dprdct' | 'g2b';
@@ -33,7 +33,7 @@ const CARD_SOURCES: Record<CardId, ('nts' | 'corp' | 'employ' | 'women' | 'dprdc
 function SavedNote({ id, d }: { id: CardId; d: LookupResult }) {
   const times = CARD_SOURCES[id].flatMap((s) => {
     const r = d[s];
-    return r.ok && r.savedAt ? [r.savedAt] : [];
+    return r?.ok && r.savedAt ? [r.savedAt] : [];
   });
   if (!times.length) return null;
   return (
@@ -70,14 +70,33 @@ export function LookupApp() {
     ctrl.current?.abort();
     const mine = (ctrl.current = new AbortController());
     setState({ phase: 'loading' });
-    try {
-      const res = await fetch(`/api/lookup?bizno=${bn}`, { signal: mine.signal });
+    const request = async <T,>(query: string): Promise<T> => {
+      const res = await fetch(`/api/lookup?bizno=${bn}&${query}`, { signal: mine.signal });
       const data = await res.json();
       if (!res.ok || data.error) throw new Error(data.error || `HTTP ${res.status}`); // Nitro(Vercel)는 오류도 200 으로 줄 수 있다
+      return data;
+    };
+    const message = (err: unknown) => err instanceof Error ? err.message : String(err);
+    const fast = request<Omit<LookupResult, 'employ'>>('skip=employ');
+    const employment = request<LookupEmployResult>('only=employ').then(
+      ({ employ }) => employ,
+      (err): LookupEmployResult['employ'] => ({ ok: false, error: message(err) }),
+    );
+    try {
+      const data = await fast;
+      if (mine.signal.aborted) return;
       setState({ phase: 'done', data });
     } catch (err) {
-      if (!(err instanceof Error && err.name === 'AbortError')) setState({ phase: 'failed', error: err instanceof Error ? err.message : String(err) });
+      if (!mine.signal.aborted) {
+        mine.abort();
+        setState({ phase: 'failed', error: message(err) });
+      }
+      return;
     }
+
+    const employ = await employment;
+    if (mine.signal.aborted) return;
+    setState((current) => current.phase === 'done' ? { ...current, data: { ...current.data, employ } } : current);
   }
 
   const { phase } = state;

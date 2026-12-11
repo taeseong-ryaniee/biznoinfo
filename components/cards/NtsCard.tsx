@@ -14,10 +14,10 @@ const TYPE_TONE: Record<BizType['kind'], Tone> = { 법인: 'blue', 개인: 'acc'
 export const BizTypePill = ({ type }: { type: BizType }) => <Pill tone={TYPE_TONE[type.kind]}>{type.kind === '기타' ? type.detail : `${type.kind}사업자`}</Pill>;
 
 // 고용보험 사업장의 업종을 중복 없이, 상시인원이 많은 업종부터 모은다(인원은 정렬에만 쓴다).
-function industryList(employ: LookupResult['employ']) {
+function industryList(employ?: LookupResult['employ']) {
   type Group = { name: string; code: string; n: number };
   const byName = new Map<string, Group>();
-  for (const s of employ.ok ? employ.sites : []) {
+  for (const s of employ?.ok ? employ.sites : []) {
     if (!s.gyEopjongNm) continue;
     const g = byName.get(s.gyEopjongNm) || { name: s.gyEopjongNm, code: s.gyEopjongCd, n: 0 };
     g.n += Number(s.sangsiInwonCnt || 0);
@@ -33,7 +33,7 @@ const lines = (texts: string[]) =>
     </span>
   ));
 
-export function NtsCard({ n, type, corp, employ }: { n: NtsData; type: BizType; corp: LookupResult['corp']; employ: LookupResult['employ'] }) {
+export function NtsCard({ n, type, corp, employ }: { n: NtsData; type: BizType; corp: LookupResult['corp']; employ?: LookupResult['employ'] }) {
   if (!n.b_stt_cd)
     return (
       <div>
@@ -54,7 +54,7 @@ export function NtsCard({ n, type, corp, employ }: { n: NtsData; type: BizType; 
           <Kv k="법인등록번호">{!corp.ok ? '조회 실패' : corp.crno ? <span className="mono">{fmtCrno(corp.crno)}</span> : '금융위 자료에 없음'}</Kv>
         )}
         <Kv k="업태/업종">
-          {inds.length ? lines(inds.map((i) => [ksicSection(i.code), i.name].filter(Boolean).join('/'))) : employ.ok ? '공개 자료 없음' : '조회 실패'}
+          {inds.length ? lines(inds.map((i) => [ksicSection(i.code), i.name].filter(Boolean).join('/'))) : !employ ? '불러오는 중' : employ.ok ? '공개 자료 없음' : '조회 실패'}
         </Kv>
         <Kv k="과세유형">{n.tax_type}</Kv>
         {n.end_dt && <Kv k="폐업일">{fmtDate(n.end_dt)}</Kv>}
